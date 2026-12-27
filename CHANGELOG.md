@@ -1,6 +1,6 @@
 # Changelog
 
-## Noch nicht veröffentlicht / Unreleased
+## 0.1.2 – Alpha
 
 - Übungssongs viel öfter: in 187 statt 60 von 300 Leveln, auf Wunsch in 263 / Practice songs far more often: in 187 of 300 levels, 263 if you like
 - Musik wählbar: Gemischt, Standard-Beat oder Songs, für den ganzen Lernweg und in jedem Level / Choose the music: mixed, standard beat or songs, for the whole path and in every level

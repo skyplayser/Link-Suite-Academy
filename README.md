@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 0.1.0 alpha" src="https://img.shields.io/badge/version-0.1.0%20alpha-FFB020">
+  <img alt="Version 0.1.2 alpha" src="https://img.shields.io/badge/version-0.1.2%20alpha-FFB020">
   <img alt="Tested on one Mac" src="https://img.shields.io/badge/tested-one%20Mac-3DDC84">
   <img alt="Free" src="https://img.shields.io/badge/price-free-B45CFF">
   <a href="https://github.com/skyplayser/Link-Suite-Academy/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/skyplayser/Link-Suite-Academy/total?label=Downloads&color=22C8F0"></a>
@@ -39,7 +39,7 @@ exactly that, a few minutes at a time.** Press, clap or tap along and see to the
 It runs entirely on its own with built-in beats. You do not need any equipment.
 
 > [!WARNING]
-> **This is a public alpha (0.1.0).** It has been tested on one Mac, with bots that play every level. Real touchscreens,
+> **This is a public alpha (0.1.2).** It has been tested on one Mac, with bots that play every level. Real touchscreens,
 > CDJs, Windows and other MIDI controllers are still untested. The app is not signed or notarized. Tell us what you find on
 > [Discord](https://discord.gg/N6DMca4Bjk).
 
