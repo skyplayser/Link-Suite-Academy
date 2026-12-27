@@ -74,7 +74,7 @@ Von Hand: [Releases](https://github.com/skyplayser/Link-Suite-Academy/releases) 
 ## Datenschutz
 
 Kein Konto, kein Internet, keine Telemetrie. Lernstand und Einstellungen liegen nur auf deinem Computer, in `link-academy.json`
-(macOS: `~/Library/Application Support/Link-Suite Academy`, Windows: `%APPDATA%\Link-Suite Academy`). Lösch den Ordner, dann ist alles weg. Das
+(macOS: `~/Library/Application Support/Link-Suite Academy`, Windows: `%APPDATA%\Link-Suite Academy`). Lösch den Ordner, dann ist alles weg. Hattest du schon 0.1.0, lösch auch den alten Ordner `Link-Academy` daneben. Das
 Mikrofon ist freiwillig. Es ist nur an, während du ein Spiel mit Klatschen spielst, die Verzögerung misst oder es in den Einstellungen
 testest. Der Ton bleibt kurz im Arbeitsspeicher und wird dann verworfen; gespeichert wird kein Ton. Link-Suite Academy sendet nichts an Player und verändert keine
 rekordbox-Daten.

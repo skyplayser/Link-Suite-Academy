@@ -74,7 +74,7 @@ By hand: [Releases](https://github.com/skyplayser/Link-Suite-Academy/releases) a
 ## Privacy
 
 No account, no internet, no telemetry. Your progress and settings stay on your computer, in `link-academy.json` (macOS:
-`~/Library/Application Support/Link-Suite Academy`, Windows: `%APPDATA%\Link-Suite Academy`). Delete the folder to remove everything. The
+`~/Library/Application Support/Link-Suite Academy`, Windows: `%APPDATA%\Link-Suite Academy`). Delete the folder to remove everything. If you had 0.1.0, also delete the old `Link-Academy` folder next to it. The
 microphone is optional. It is only on while you play a game by clapping, measure the delay or test it in the settings. Sound is held
 briefly in memory and then discarded; no audio is stored. Link-Suite Academy sends nothing to players and never changes rekordbox data.
 
