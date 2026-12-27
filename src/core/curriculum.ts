@@ -1,5 +1,5 @@
 // Lernweg: ein Kurs hat drei Stufen (Anfänger, Fortgeschrittener, Profi), jede Stufe zehn Kategorien, jede Kategorie zehn Level
-// dann „Und jetzt am echten Beat“ mit einem aufgenommenen Song, am Ende Review und Wiederholung. Weitere Kurse neben „Beats“ sind weitere Einträge in COURSES. EPL-2.0, Link-Suite.
+// dann „Und jetzt am ganzen Song“ mit einem ganzen Übungssong, am Ende Review und Wiederholung. Weitere Kurse neben „Beats“ sind weitere Einträge in COURSES. EPL-2.0, Link-Suite.
 import { T, type Txt } from "./i18n";
 import { altSong } from "./tracks";
 import type { Level } from "./timing";
@@ -8,7 +8,7 @@ export type GameId = "tap" | "silence" | "one" | "bpm" | "faster" | "match" | "p
 export type LessonStep = { id: string; kind: "lesson"; lesson: string };
 /** song und bpm geben Genre und Tempo vor; ohne sie wählt der Benutzer. */
 export type GameStep = { id: string; kind: "game"; game: GameId; level: Level; song?: string; bpm?: number; live?: boolean;
-  /** Abschluss der Kategorie: „Und jetzt am echten Beat“ mit einem aufgenommenen Song. */
+  /** Abschluss der Kategorie: „Und jetzt am ganzen Song“ mit einem ganzen Übungssong. */
   real?: boolean };
 /** review: Fragen zur Kategorie und zu früheren; repeat: die schwächsten Übungen noch einmal. */
 export type EndStep = { id: string; kind: "review" } | { id: string; kind: "repeat" };
@@ -30,7 +30,7 @@ const SONG = { b: "demo:basic", hh: "demo:hinterhof", rg: "demo:hafenfest", pp: 
   tha: "song:fader1", thb: "song:fader2", poa: "song:champion1", pob: "song:champion2", poc: "song:champion3", lia: "song:lights1", lib: "song:lights2", hi: "song:bars1", dk: "song:dark1", gl: "song:glitter1" } as const;
 const COLORS = ["--sA", "--sB", "--sC", "--sD", "--sE"];
 let stageNo = 0, unitNo = 0;
-/** „Und jetzt am echten Beat“: Abschluss je Kategorie, nach Stufen. */
+/** „Und jetzt am ganzen Song“: Abschluss je Kategorie, nach Stufen. */
 const REAL = [
   ["tap1 tha", "one1 lia", "bpm1 lib", "silence1 dk", "clap2 lib", "clap2 tha", "parts1 dk", "which1 hi", "light1 lia", "count1 dk"],
   ["tap2 dk", "silence2 dk", "clap3 lia", "one2 poc", "tap2 gl", "count2 tha", "bpm2 poc", "next2 dk", "parts2 lia", "light2 lia"],

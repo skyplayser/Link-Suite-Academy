@@ -185,7 +185,7 @@ try {
     ok(`Stufe ${n}: alle ${ids.length} Spiel-Level starten`, ids.length === 100 && !bad.length, bad.join(" | "));
   }
   if (part("pfad")) {
-    ok("Nach den Leveln kommt „Und jetzt am echten Beat“", await js(`return document.querySelector(".step:has(.go)").dataset.step`) === "s1k1:song"); await sleep(300); await shot("lernweg-echt");
+    ok("Nach den Leveln kommt „Und jetzt am ganzen Song“", await js(`return document.querySelector(".step:has(.go)").dataset.step`) === "s1k1:song"); await sleep(300); await shot("lernweg-echt");
     await click('[data-step="s1k1:song"]'); await shot("echter-beat"); await js(`window.__bpm=128`); await click(".over .btn.primary");
     await js(`for(let i=0;i<300&&!document.querySelector(".sheet-game");i++)await new Promise(r=>setTimeout(r,50))`); await js(PRESS + BOTS.tap);
     ok("Echter Song: im Takt gewertet", await js(`return +document.querySelector(".result .bignum").textContent`) >= 90, await js(`return document.querySelector(".result ul").textContent`)); await js(`document.querySelector('.close-btn').click()`); await sleep(300);

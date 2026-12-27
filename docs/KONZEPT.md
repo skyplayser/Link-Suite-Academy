@@ -30,7 +30,7 @@ Eintrag in `COURSES`.
 
 Jede Kategorie endet mit zwei weiteren Schritten:
 
-- **Und jetzt am echten Beat:** Nach den zehn Leveln wendet man das Gelernte an einem ganzen Übungssong an. Die ersten sechs
+- **Und jetzt am ganzen Song:** Nach den zehn Leveln wendet man das Gelernte an einem ganzen Übungssong an. Die ersten sechs
   Kategorien üben sonst nur mit den eingebauten Beats, danach kommen die Songs auch zwischendrin vor.
 - **Review:** Rückblick auf die Lektion, dann ihre Fragen und bis zu drei aus früheren Kategorien. Falsche Fragen kommen noch einmal.
 - **Wiederholung:** die zwei Übungen der Kategorie mit den wenigsten Punkten.
