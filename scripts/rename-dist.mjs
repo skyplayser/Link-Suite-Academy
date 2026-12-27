@@ -5,9 +5,9 @@ import path from "node:path";
 
 const dir = "release";
 for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
-  const m = /^Link-Academy-macos-x64\.(dmg|dmg\.blockmap)$/.exec(f);
+  const m = /^Link-Suite-Academy-macos-x64\.(dmg|dmg\.blockmap)$/.exec(f);
   if (m) {
-    fs.renameSync(path.join(dir, f), path.join(dir, `Link-Academy-macos-intel.${m[1]}`));
-    console.log(`rename-dist: ${f} → Link-Academy-macos-intel.${m[1]}`);
+    fs.renameSync(path.join(dir, f), path.join(dir, `Link-Suite-Academy-macos-intel.${m[1]}`));
+    console.log(`rename-dist: ${f} → Link-Suite-Academy-macos-intel.${m[1]}`);
   }
 }

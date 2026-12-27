@@ -1,6 +1,6 @@
 // Pro DJ Link, nur hören: Beat-Pakete (UDP 50001) und Gerätemeldungen (UDP 50000), beides Rundruf der Player.
 // Offsets nach Deep Symmetry „dysentery“ und beat-link 8.0.0 (Beat.java); kein Code übernommen. Gerätemeldung wie
-// suite-net ts/src/parse/prodjlink.ts. Link-Academy tritt dem Netz nie bei und sendet nichts. EPL-2.0, Link-Suite.
+// suite-net ts/src/parse/prodjlink.ts. Link-Suite Academy tritt dem Netz nie bei und sendet nichts. EPL-2.0, Link-Suite.
 export const PORT_ANNOUNCE = 50000, PORT_BEAT = 50001;
 const MAGIC = [0x51, 0x73, 0x70, 0x74, 0x31, 0x57, 0x6d, 0x4a, 0x4f, 0x4c]; // „Qspt1WmJOL“
 const magicOk = (b: Uint8Array) => MAGIC.every((v, i) => b[i] === v);

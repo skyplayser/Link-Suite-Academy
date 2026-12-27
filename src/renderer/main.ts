@@ -1,4 +1,4 @@
-// Link-Academy – Oberfläche: Start mit Kategorien, Üben, Musik, CDJ-Drive, Einstellungen. EPL-2.0, Link-Suite.
+// Link-Suite Academy – Oberfläche: Start mit Kategorien, Üben, Musik, CDJ-Drive, Einstellungen. EPL-2.0, Link-Suite.
 import { COURSES, courseWith, nextStep, openSteps, reviewLessons, stepsOf, weakest, type EndStep, type GameId, type GameStep, type LessonStep, type Step, type Unit } from "../core/curriculum";
 import { clapped, L, say, setLang, type Txt } from "../core/i18n";
 import { LESSONS, type Art, type Quiz } from "../core/lessons";
@@ -83,7 +83,7 @@ function render(): void {
   const today = P.days[dayKey(new Date())] ?? 0, n = streak(P.days, new Date());
   const main = h("main");
   app.replaceChildren(h("header", { class: "top" },
-    h("div", { class: "logo" }, h("img", { src: "./brand/logo-horizontal-on-dark.svg", alt: "Link-Academy", class: "on-dark" }), h("img", { src: "./brand/logo-horizontal-on-light.svg", alt: "Link-Academy", class: "on-light" })),
+    h("div", { class: "logo" }, h("img", { src: "./brand/logo-horizontal-on-dark.svg", alt: "Link-Suite Academy", class: "on-dark" }), h("img", { src: "./brand/logo-horizontal-on-light.svg", alt: "Link-Suite Academy", class: "on-light" })),
     h("nav", { class: "tabs" }, ...names.map(([k, t]) => h("button", { type: "button", class: k === tab ? "on" : "", "aria-current": k === tab ? "page" : null, on: { click: () => { tab = k; render(); } } }, t))),
     h("div", { class: "status" }, h("span", { class: "pill strong" }, icon("flame", "flame"), n === 1 ? L("1 Tag", "1 day") : L(`${n} Tage`, `${n} days`)), h("span", { class: "pill strong" }, L(`Heute ${today}/${S.goal} XP`, `Today ${today}/${S.goal} XP`)), h("span", { class: "pill" }, `${P.xp} XP`)),
     h("div", { class: "status-btns" }, headBtn(document.documentElement.dataset.theme === "day" ? "moon" : "sun", L("Tag oder Nacht", "Day or night"), () => { S.theme = document.documentElement.dataset.theme === "day" ? "night" : "day"; save(); render(); }), headBtn("play", L("Startbildschirm", "Start screen"), () => start.show()), headBtn("gear", L("Einstellungen", "Settings"), () => openSettings()))), main);
@@ -180,7 +180,7 @@ function viewMusic(root: HTMLElement): void {
   const dir = h("span", { class: "mono" }, S.musicDir || L("noch keiner gewählt", "none chosen yet"));
   onScan = n => { info.textContent = L(`${n} Analysedateien gelesen …`, `${n} analysis files read …`); };
   const search = h("input", { type: "search", placeholder: L("Suchen", "Search"), value: query, on: { input: () => { query = search.value; paint(); } } });
-  root.append(h("div", { class: "wrap" }, h("div", null, h("h1", null, L("Eigene Musik", "Your music")), h("p", { class: "muted" }, L("Link-Academy liest Beatgrids und Phrasen, die rekordbox schon berechnet hat. Es verändert nichts.", "Link-Academy reads the beat grids and phrases rekordbox has already analysed. It changes nothing."))),
+  root.append(h("div", { class: "wrap" }, h("div", null, h("h1", null, L("Eigene Musik", "Your music")), h("p", { class: "muted" }, L("Link-Suite Academy liest Beatgrids und Phrasen, die rekordbox schon berechnet hat. Es verändert nichts.", "Link-Suite Academy reads the beat grids and phrases rekordbox has already analysed. It changes nothing."))),
     h("div", { class: "card stack" }, h("div", { class: "row" }, h("span", null, L("Musikordner:", "Music folder:")), dir, btn(L("Ordner wählen", "Choose folder"), "", async () => { const d = await bridge.pickMusic(); if (d) { S.musicDir = d; dir.textContent = d; scanBtn.click(); } }), scanBtn), info,
       h("small", { class: "muted" }, L("USB-Sticks mit rekordbox-Export am Computer werden beim Einlesen von selbst gefunden. Steckt der Stick im CDJ, geh auf „CDJ-Drive“.", "USB sticks with a rekordbox export plugged into the computer are found automatically. If the stick is in a CDJ, go to “CDJ-Drive”."))),
     songsBox(),
@@ -197,7 +197,7 @@ function songsBox(): HTMLElement {
       const s = await e.load(d.id); b.disabled = false;
       if (!slot.isConnected) return;
       slot.hidden = false;
-      if (!s) { slot.replaceChildren(h("div", { class: "note err" }, L("Die Songdatei fehlt. Installiere Link-Academy neu.", "The song file is missing. Reinstall Link-Academy."))); return; }
+      if (!s) { slot.replaceChildren(h("div", { class: "note err" }, L("Die Songdatei fehlt. Installiere Link-Suite Academy neu.", "The song file is missing. Reinstall Link-Suite Academy."))); return; }
       const w = new Wave(s), list = sections(s.info), now = h("p", { class: "muted", role: "status" }, L("Klick einen Teil an.", "Click a part."));
       let deck: ReturnType<Engine["deck"]> | null = null;
       const names = list.map(p => partName(p.kind, d.pop) + (p.maybe ? " ?" : ""));
@@ -227,9 +227,9 @@ function viewDrive(root: HTMLElement): void {
     tickers.clear();
     if (!S.cdjDrive) { cdj.replaceChildren(); return; }
     const nums = [...live.players.keys()].sort((a, b) => a - b);
-    const hint = live.mode === "blocked" ? L("Ein anderes Programm (z. B. rekordbox) benutzt den Port. Beende es, Link-Academy versucht es alle 3 Sekunden wieder.", "Another program (e.g. rekordbox) uses the port. Quit it; Link-Academy retries every 3 seconds.")
+    const hint = live.mode === "blocked" ? L("Ein anderes Programm (z. B. rekordbox) benutzt den Port. Beende es, Link-Suite Academy versucht es alle 3 Sekunden wieder.", "Another program (e.g. rekordbox) uses the port. Quit it; Link-Suite Academy retries every 3 seconds.")
       : live.mode === "direct" && !nums.length ? L("Noch kein Beat. Starte einen in rekordbox analysierten Song und prüf das Netzwerkkabel.", "No beat yet. Start a song analysed in rekordbox and check the network cable.")
-      : live.mode === "direct" ? L("Für Phrasen und Titel starte LJ Link auf diesem Computer. Link-Academy wechselt dann von selbst.", "For phrases and titles, start LJ Link on this computer. Link-Academy switches over by itself.")
+      : live.mode === "direct" ? L("Für Phrasen und Titel starte LJ Link auf diesem Computer. Link-Suite Academy wechselt dann von selbst.", "For phrases and titles, start LJ Link on this computer. Link-Suite Academy switches over by itself.")
       : live.mode === "ljlink" && !nums.length ? L("LJ Link läuft, meldet aber noch keinen Player.", "LJ Link is running but reports no player yet.") : live.mode === "demo" ? L("Zwei gedachte Player zum Ausprobieren. Ihr Tempo lässt sich nicht ändern.", "Two imaginary players to try things out. Their tempo cannot be changed.") : "";
     const diff = h("p", { class: "mono" }), names = live.devices.filter(d => !live.players.has(d.device)).map(d => `${d.name} (${d.device})`);
     cdj.replaceChildren(h("div", { class: "row" }, h("span", { class: `pill ${nums.length ? "ok" : live.mode === "blocked" ? "err" : "strong"}` }, h("i", { class: "dot" }), modeText()), live.mode === "demo" ? btn(L("Echte CDJs suchen", "Find real CDJs"), "", () => void bridge.live("start")) : btn(L("Demo-Player", "Demo players"), "ghost", () => void bridge.live("demo"))),
@@ -243,9 +243,9 @@ function viewDrive(root: HTMLElement): void {
   };
   refresh = paint;
   const sw = h("input", { type: "checkbox", class: "sw", id: "drive", checked: S.cdjDrive, on: { change: () => { S.cdjDrive = sw.checked; if (!S.cdjDrive && source === "live") source = "demo"; save(); void bridge.live(S.cdjDrive ? "start" : "stop"); paint(); } } });
-  root.append(h("div", { class: "wrap" }, h("div", null, h("h1", null, "CDJ-Drive"), h("p", { class: "muted" }, L("Link-Academy läuft ganz für sich. Mit CDJ-Drive übst du zusätzlich zum Beat deiner echten Player (Pro DJ Link).", "Link-Academy works entirely on its own. With CDJ-Drive you can also practise to the beat of your real players (Pro DJ Link)."))),
+  root.append(h("div", { class: "wrap" }, h("div", null, h("h1", null, "CDJ-Drive"), h("p", { class: "muted" }, L("Link-Suite Academy läuft ganz für sich. Mit CDJ-Drive übst du zusätzlich zum Beat deiner echten Player (Pro DJ Link).", "Link-Suite Academy works entirely on its own. With CDJ-Drive you can also practise to the beat of your real players (Pro DJ Link)."))),
     h("div", { class: "card stack" }, h("label", { class: "row drive-sw" }, sw, h("b", null, L("CDJ-Drive einschalten", "Turn on CDJ-Drive"))), cdj),
-    h("small", { class: "muted" }, L("Link-Academy hört nur mit. Es sendet nichts an die Player und verstellt nichts. Läuft kein Player, übst du einfach mit dem eingebauten Beat.", "Link-Academy only listens. It sends nothing to the players and changes nothing. If no player is running, you simply practise with the built-in beat."))));
+    h("small", { class: "muted" }, L("Link-Suite Academy hört nur mit. Es sendet nichts an die Player und verstellt nichts. Läuft kein Player, übst du einfach mit dem eingebauten Beat.", "Link-Suite Academy only listens. It sends nothing to the players and changes nothing. If no player is running, you simply practise with the built-in beat."))));
   paint();
 }
 
@@ -260,7 +260,7 @@ function midiPanel(mid: HTMLElement): void {
       h("div", { class: "mpads" }, ...cells), h("div", { class: "prog" }, knob), msg,
       h("div", { class: "row" }, btn(L("Pads anlernen", "Teach pads"), "", async () => { const ok = await midi.learn(n => { msg.textContent = L(`Drück Pad ${n + 1}`, `Press pad ${n + 1}`); cells.forEach(c => c.classList.toggle("on", c.dataset.pad === String(n + 1))); }); if (ok) paint(); }), midi.learned && btn(L("Zurücksetzen", "Reset"), "ghost", () => midi.forget())),
       h("label", { class: "row" }, h("input", { type: "checkbox", class: "sw", checked: S.midiLights, on: { change: (e: Event) => { S.midiLights = (e.target as HTMLInputElement).checked; save(); } } }), L("Pads am Gerät mitblinken lassen", "Light the pads on the device"))]
-      : [midi.denied ? h("div", { class: "note err" }, L("Das System hat den Zugriff auf MIDI verweigert. Starte Link-Academy neu.", "The system refused access to MIDI. Restart Link-Academy.")) : h("p", { class: "muted" }, L("Kein MIDI-Controller gefunden. Steck ihn per USB an, er erscheint dann von selbst.", "No MIDI controller found. Plug it in via USB and it appears by itself."))]));
+      : [midi.denied ? h("div", { class: "note err" }, L("Das System hat den Zugriff auf MIDI verweigert. Starte Link-Suite Academy neu.", "The system refused access to MIDI. Restart Link-Suite Academy.")) : h("p", { class: "muted" }, L("Kein MIDI-Controller gefunden. Steck ihn per USB an, er erscheint dann von selbst.", "No MIDI controller found. Plug it in via USB and it appears by itself."))]));
   };
   const off: (() => void)[] = [];
   leave.push(() => off.splice(0).forEach(f => f()));
@@ -330,9 +330,9 @@ function openSettings(sec: Sec = "audio"): void {
     row(L("Startbildschirm", "Start screen"), L("Beim Start zeigen", "Show at startup"), sw(S.showStart, v => { S.showStart = v; })),
     row(L("Startanimation", "Start animation"), L("„Wie die Suite“ übernimmt die Einstellung aus Link-Suite", "“Like the suite” follows the setting in Link-Suite"), seg(S.intro, [["suite", L("Wie die Suite", "Like the suite")], ["on", L("An", "On")], ["off", L("Aus", "Off")]], v => { S.intro = v; })),
     row(L("Ruhiges Licht", "Calm light"), L("Keine Blitze, kein Pulsieren, langsamere Bewegung", "No flashes, no pulsing, slower movement"), sw(S.calmLight, v => { S.calmLight = v; })));
-  else o.body.append(h("div", { class: "stack about" }, h("b", null, `Link-Academy ${version}`), h("p", null, L("Teil der Link-Suite. Kostenlos und quelloffen (EPL-2.0). Kein Internet nötig, keine Statistik, dein Lernstand bleibt auf diesem Computer.", "Part of the Link-Suite. Free of charge and open source (EPL-2.0). No internet needed, no statistics, your progress stays on this computer.")),
-    h("p", { class: "muted" }, L("Quellcode: github.com/skyplayser/Link-Academy (EPL-2.0). Lizenztexte, auch von Electron und Chromium, liegen dem Programm bei.", "Source code: github.com/skyplayser/Link-Academy (EPL-2.0). Licence texts, including Electron and Chromium, ship with the program.") + (TRACKS.length ? L(" Die Übungssongs sind mit KI erzeugt (ElevenLabs Music) und stehen nicht unter der EPL-2.0.", " The practice songs are AI-generated (ElevenLabs Music) and not covered by the EPL-2.0.") : "")),
-    h("p", { class: "muted" }, L("Unabhängiges Projekt, kein offizielles Produkt von AlphaTheta / Pioneer DJ oder inMusic / Akai Professional. rekordbox und PRO DJ LINK sind Marken oder eingetragene Marken der AlphaTheta Corporation. Alle anderen Namen gehören ihren Inhabern und beschreiben nur, womit Link-Academy zusammenarbeitet.", "Independent project, not an official product of AlphaTheta / Pioneer DJ or inMusic / Akai Professional. rekordbox and PRO DJ LINK are trademarks or registered trademarks of AlphaTheta Corporation. All other names belong to their owners and only describe what Link-Academy works with."))));
+  else o.body.append(h("div", { class: "stack about" }, h("b", null, `Link-Suite Academy ${version}`), h("p", null, L("Teil der Link-Suite. Kostenlos und quelloffen (EPL-2.0). Kein Internet nötig, keine Statistik, dein Lernstand bleibt auf diesem Computer.", "Part of the Link-Suite. Free of charge and open source (EPL-2.0). No internet needed, no statistics, your progress stays on this computer.")),
+    h("p", { class: "muted" }, L("Quellcode: github.com/skyplayser/Link-Suite-Academy (EPL-2.0). Lizenztexte, auch von Electron und Chromium, liegen dem Programm bei.", "Source code: github.com/skyplayser/Link-Suite-Academy (EPL-2.0). Licence texts, including Electron and Chromium, ship with the program.") + (TRACKS.length ? L(" Die Übungssongs sind mit KI erzeugt (ElevenLabs Music) und stehen nicht unter der EPL-2.0.", " The practice songs are AI-generated (ElevenLabs Music) and not covered by the EPL-2.0.") : "")),
+    h("p", { class: "muted" }, L("Unabhängiges Projekt, kein offizielles Produkt von AlphaTheta / Pioneer DJ oder inMusic / Akai Professional. rekordbox und PRO DJ LINK sind Marken oder eingetragene Marken der AlphaTheta Corporation. Alle anderen Namen gehören ihren Inhabern und beschreiben nur, womit Link-Suite Academy zusammenarbeitet.", "Independent project, not an official product of AlphaTheta / Pioneer DJ or inMusic / Akai Professional. rekordbox and PRO DJ LINK are trademarks or registered trademarks of AlphaTheta Corporation. All other names belong to their owners and only describe what Link-Suite Academy works with."))));
   refresh = () => refreshers.forEach(f => f());
 }
 const MIC_ERR = () => L("Kein Zugriff auf das Mikrofon. Erlaube es in den Systemeinstellungen unter Datenschutz und prüf, ob ein Eingang angeschlossen ist.", "No access to the microphone. Allow it in your system’s privacy settings and check that an input is connected.");
@@ -442,8 +442,8 @@ type Over = OverBox;
 /** Gleichmäßig, aber versetzt: Das eigene Timing als Nullpunkt übernehmen. */
 function fitBox(ms: number, kind: InputKind): HTMLElement {
   const n = Math.abs(ms), box = h("div", { class: "tipbox fit" }), what = { key: L("Tastatur und Bildschirm", "keyboard and screen"), pad: "Pads", clap: L("Klatschen", "clapping") }[kind];
-  box.append(h("p", null, ms < 0 ? L(`Du warst gleichmäßig ${n} ms zu früh. Fühlst du dich im Takt? Dann liegt es am Gerät, und Link-Academy stellt sich auf dich ein.`, `You were steadily ${n} ms early. Does it feel on the beat to you? Then it is the device, and Link-Academy adjusts to you.`)
-    : L(`Du warst gleichmäßig ${n} ms zu spät. Fühlst du dich im Takt? Dann liegt es am Gerät, und Link-Academy stellt sich auf dich ein.`, `You were steadily ${n} ms late. Does it feel on the beat to you? Then it is the device, and Link-Academy adjusts to you.`)),
+  box.append(h("p", null, ms < 0 ? L(`Du warst gleichmäßig ${n} ms zu früh. Fühlst du dich im Takt? Dann liegt es am Gerät, und Link-Suite Academy stellt sich auf dich ein.`, `You were steadily ${n} ms early. Does it feel on the beat to you? Then it is the device, and Link-Suite Academy adjusts to you.`)
+    : L(`Du warst gleichmäßig ${n} ms zu spät. Fühlst du dich im Takt? Dann liegt es am Gerät, und Link-Suite Academy stellt sich auf dich ein.`, `You were steadily ${n} ms late. Does it feel on the beat to you? Then it is the device, and Link-Suite Academy adjusts to you.`)),
   btn(L("Auf mein Timing einstellen", "Adjust to my timing"), "", () => { setDelay(S, kind, delayOf(kind) + ms); save(); box.replaceChildren(h("p", { role: "status" }, L(`Eingestellt für ${what}. Gilt ab dem nächsten Spiel.`, `Adjusted for ${what}. Applies from the next game.`))); }, { "data-nav": 4 }));
   return box;
 }
@@ -464,7 +464,7 @@ function showResult(o: Over, r: Result, xp: number, again: () => void, then?: ((
 
 /** Warum ein Spiel gerade nicht mit dem CDJ geht; leer = geht. Dann springt der eingebaute Beat ein. */
 const canLive = (g: GameDef): string => {
-  if (g.live === "no") return L("Dieses Spiel nutzt immer Musik aus Link-Academy.", "This game always uses music from Link-Academy.");
+  if (g.live === "no") return L("Dieses Spiel nutzt immer Musik aus Link-Suite Academy.", "This game always uses music from Link-Suite Academy.");
   const n = live.playing().length;
   if (!n) return L("Kein CDJ läuft gerade.", "No CDJ is running right now.");
   if (g.live === "two" && n < 2) return L("Dafür müssten zwei Player laufen.", "This would need two players running.");
@@ -516,7 +516,7 @@ function openGame(g: GameDef, level: Level, step: GameStep | null, seq?: { label
       h("div", { class: "srcbox" }, step ? null : h("div", { class: "row" }, h("span", null, "Level"), h("div", { class: "seg" }, ...([1, 2, 3] as Level[]).map(n => h("button", { type: "button", class: n === lv ? "on" : "", on: { click: () => { lv = n; intro(); } } }, n)))),
         song0 && !step?.live && (g.own || (S.cdjDrive && g.live !== "no")) ? h("div", { class: "seg" }, seg("demo", L("Eingebaute Beats", "Built-in beats"), true), seg("own", L("Eigene Musik", "Your music"), g.own), seg("live", "CDJ-Drive", S.cdjDrive && g.live !== "no")) : null,
         ...(song0 ? pick : []), pt && step ? h("div", { class: "row" }, icon("music"), h("b", null, stepSub(step))) : pt ? tempo("Tempo", pt[0], pt[2], pulseBpm.get(pk) ?? pt[1], v => { pulseBpm.set(pk, v); }) : null, micRow,
-        g.self ? h("span", { class: "muted" }, L("Die Beats erzeugt Link-Academy selbst.", "Link-Academy generates the beats itself.")) : null, why && h("div", { class: "note warn" }, why), err && h("div", { class: "note err", role: "alert" }, err)),
+        g.self ? h("span", { class: "muted" }, L("Die Beats erzeugt Link-Suite Academy selbst.", "Link-Suite Academy generates the beats itself.")) : null, why && h("div", { class: "note warn" }, why), err && h("div", { class: "note err", role: "alert" }, err)),
       (g.id === "light" || g.id === "mix") && !calm() && h("div", { class: "note warn" }, L("Dieses Spiel zeigt Blitze und schnelle Lichtwechsel. Sie können bei lichtempfindlichen Menschen Anfälle auslösen. „Ruhiges Licht“ in den Einstellungen schaltet die Blitze ab.", "This game shows flashes and fast light changes. They can trigger seizures in photosensitive people. “Calm light” in the settings turns the flashes off.")), go));
     if (song0 && src === "live") { const t = setInterval(() => { if (canLive(g) !== gone) intro(); }, 1000); stopGame = () => clearInterval(t); }
     if (!why) go.focus({ preventScroll: true });

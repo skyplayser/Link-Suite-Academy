@@ -1,4 +1,4 @@
-// Kopie von Suite-Launcher/design/intro-programm/program-intro.d.ts (Stand 2026-12-27T14:26:29.786Z), unverändert, siehe scripts/copy-suite.mjs
+// Kopie von Suite-Launcher/design/intro-programm/program-intro.d.ts (Stand 2026-12-27T18:07:26.198Z), unverändert, siehe scripts/copy-suite.mjs
 // Typen zu program-intro.js (Link-Suite · gemeinsame Startanimation, Baustein 1.0). Für VJ-Link, VD-Link und die
 // TypeScript-Programme. Neben program-intro.js legen; Import: import { playProgramIntro } from "./intro/program-intro.js".
 

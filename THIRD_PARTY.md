@@ -1,7 +1,7 @@
-# Link-Academy – Lizenzen Dritter
+# Link-Suite Academy – Lizenzen Dritter
 
-Link-Academy steht unter der Eclipse Public License 2.0 (`LICENSE`). Es bindet keine Laufzeit-Bibliotheken ein.
-Der Quellcode steht unter <https://github.com/skyplayser/Link-Academy> bereit / The source code is available there.
+Link-Suite Academy steht unter der Eclipse Public License 2.0 (`LICENSE`). Es bindet keine Laufzeit-Bibliotheken ein.
+Der Quellcode steht unter <https://github.com/skyplayser/Link-Suite-Academy> bereit / The source code is available there.
 
 | Was | Herkunft | Lizenz |
 |---|---|---|
@@ -15,7 +15,7 @@ Der Quellcode steht unter <https://github.com/skyplayser/Link-Academy> bereit / 
 | Paket- und Dateiformate (Pro DJ Link, ANLZ) | Beschreibung von Deep Symmetry („dysentery“, beat-link); nur gelesen, kein Code übernommen | – |
 
 **Übungssongs.** Die Übungssongs sind mit ElevenLabs Music erzeugt (KI) und nicht Teil der EPL-2.0-Lizenz. Sie liegen nur den fertigen
-Installern bei, nicht dem Quellcode. Du darfst sie in Link-Academy benutzen, aber nicht herauslösen, einzeln weitergeben oder als
+Installern bei, nicht dem Quellcode. Du darfst sie in Link-Suite Academy benutzen, aber nicht herauslösen, einzeln weitergeben oder als
 Musiksammlung anbieten. Bedingungen: <https://elevenlabs.io/music-terms> (Fassung vom 9. Oktober 2026).
 
 Nur zur Entwicklung, nicht im Programm: vitest (MIT), Vite (MIT), esbuild (MIT), TypeScript (Apache-2.0), electron-builder (MIT),

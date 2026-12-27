@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 – Alpha
+
+Neuer Name / New name: **Link-Suite Academy** (bisher / formerly „Link-Academy“).
+
+- Der Lernstand aus 0.1.0 zieht beim ersten Start von selbst um / Progress from 0.1.0 moves over by itself on the first start
+
 ## 0.1.0 – Alpha
 
 Erste Version / First version.

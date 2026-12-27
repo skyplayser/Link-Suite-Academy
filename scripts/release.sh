@@ -15,8 +15,8 @@ export CSC_IDENTITY_AUTO_DISCOVERY=false
 npm run dist:mac
 npm run dist:win
 cd release
-for f in Link-Academy-macos-arm64.dmg Link-Academy-macos-intel.dmg Link-Academy-windows.exe; do [ -f "$f" ] || { echo "fehlt: $f"; exit 1; }; done
-shasum -a 256 Link-Academy-*.dmg Link-Academy-*.exe > SHA256SUMS; cat SHA256SUMS
+for f in Link-Suite-Academy-macos-arm64.dmg Link-Suite-Academy-macos-intel.dmg Link-Suite-Academy-windows.exe; do [ -f "$f" ] || { echo "fehlt: $f"; exit 1; }; done
+shasum -a 256 Link-Suite-Academy-*.dmg Link-Suite-Academy-*.exe > SHA256SUMS; cat SHA256SUMS
 [ "${1:-}" = "--hoch" ] || { echo "Gebaut, nichts hochgeladen."; exit 0; }
-if gh release view "$TAG" -R skyplayser/Link-Academy >/dev/null 2>&1; then echo "Release $TAG gibt es schon"; exit 1; fi
-gh release create "$TAG" -R skyplayser/Link-Academy --verify-tag --prerelease --title "Link-Academy $VER – Alpha" --notes-file "../$NOTES" Link-Academy-*.dmg Link-Academy-*.exe SHA256SUMS
+if gh release view "$TAG" -R skyplayser/Link-Suite-Academy >/dev/null 2>&1; then echo "Release $TAG gibt es schon"; exit 1; fi
+gh release create "$TAG" -R skyplayser/Link-Suite-Academy --verify-tag --prerelease --title "Link-Suite Academy $VER – Alpha" --notes-file "../$NOTES" Link-Suite-Academy-*.dmg Link-Suite-Academy-*.exe SHA256SUMS

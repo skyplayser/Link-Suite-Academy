@@ -57,7 +57,7 @@ export class Start {
     this.el.replaceChildren(
       h("div", { class: "start-card" },
         h("div", { class: "start-left" },
-          h("div", { class: "start-logo" }, h("img", { src: "./brand/logo-horizontal-on-dark.svg", alt: "Link-Academy", class: "on-dark" }), h("img", { src: "./brand/logo-horizontal-on-light.svg", alt: "Link-Academy", class: "on-light" })),
+          h("div", { class: "start-logo" }, h("img", { src: "./brand/logo-horizontal-on-dark.svg", alt: "Link-Suite Academy", class: "on-dark" }), h("img", { src: "./brand/logo-horizontal-on-light.svg", alt: "Link-Suite Academy", class: "on-light" })),
           h("p", { class: "start-tag" }, L("Takt, Auflegen und Licht spielerisch lernen.", "Learn beat, DJing and lighting through play.")),
           h("div", { class: "start-grid" }, tile("play", n.title, n.sub, n.run, "primary"), ...d.tiles().map(([a, b, c, f]) => tile(a, b, c, f)))),
         h("div", { class: "start-right" },
@@ -71,7 +71,7 @@ export class Start {
             h("div", { class: "start-lang" }, icon("globe"), h("span", null, L("Sprache", "Language")), seg(s.lang, [["de", "Deutsch"], ["en", "English"]], v => { s.lang = v; })),
             h("div", { class: "start-lang" }, icon(day ? "sun" : "moon"), h("span", null, L("Darstellung", "Appearance")), seg(day ? "day" : "night", [["day", L("Tag", "Day")], ["night", L("Nacht", "Night")]], v => { s.theme = v; })),
             slot))),
-      h("div", { class: "start-foot" }, h("label", { class: "start-check" }, box, L("Beim Start zeigen", "Show at startup")), h("span", null, `Link-Academy ${d.version} · ${L("Teil der Link-Suite", "Part of the Link-Suite")} · EPL-2.0`)));
+      h("div", { class: "start-foot" }, h("label", { class: "start-check" }, box, L("Beim Start zeigen", "Show at startup")), h("span", null, `Link-Suite Academy ${d.version} · ${L("Teil der Link-Suite", "Part of the Link-Suite")} · EPL-2.0`)));
     this.el.hidden = false;
     this.refresh();
     const after = this.wait; this.wait = true;

@@ -1,8 +1,8 @@
-# Link-Academy – Konzept
+# Link-Suite Academy – Konzept
 
 > Stand: 27.12.2026 · Version 0.1 · Teil der Link-Suite
 
-Link-Academy bringt Anfängern spielerisch Takt, Auflegen und Licht bei: kurze Lektionen, 24 Minispiele, ein Lernweg mit
+Link-Suite Academy bringt Anfängern spielerisch Takt, Auflegen und Licht bei: kurze Lektionen, 24 Minispiele, ein Lernweg mit
 Sternen, Punkten und Serie. Es läuft für sich allein mit eigenen Beats. Eigene Musik aus rekordbox, MIDI-Controller,
 Mikrofon und echte CDJs sind freiwillig.
 
@@ -10,7 +10,7 @@ Mikrofon und echte CDJs sind freiwillig.
 
 - **Immer Stand-alone.** CDJs spielen nur mit, wenn „CDJ-Drive“ eingeschaltet ist (ab Werk aus). Läuft dann kein Player,
   springt der einfache Beat ein.
-- **Hört nur zu.** Link-Academy sendet nichts an CDJs oder Mixer und tritt dem Pro-DJ-Link-Netz nicht bei.
+- **Hört nur zu.** Link-Suite Academy sendet nichts an CDJs oder Mixer und tritt dem Pro-DJ-Link-Netz nicht bei.
 - **Liest nur.** rekordbox-Dateien und Sticks werden nie verändert. Die verschlüsselte `master.db` bleibt unberührt.
 - **Mikrofon nur auf Wunsch**, nur während eines Spiels, beim Messen der Verzögerung oder in den Einstellungen. Es wird kein Ton gespeichert.
 - Kein Konto, kein Internet, keine Telemetrie. Der Lernstand liegt nur auf diesem Rechner.
@@ -118,9 +118,9 @@ Aus den Analysedateien kommen Beatgrid (`PQTZ`) und Phrasen (`PSSI`).
 ## CDJ-Drive
 
 - **LJ Link läuft** (`ws://127.0.0.1:8080/vjlink`): Tempo, Eins, Phrasen und Titel. Das schließt Sticks ein, die in den CDJs stecken.
-- **Ohne LJ Link:** Link-Academy hört die Beat-Pakete auf UDP 50001 und die Gerätemeldungen auf 50000 mit. Das reicht für
+- **Ohne LJ Link:** Link-Suite Academy hört die Beat-Pakete auf UDP 50001 und die Gerätemeldungen auf 50000 mit. Das reicht für
   Beat, Eins, Tempo und Beatmatching, aber nicht für Phrasen.
-- LJ Link braucht beide Ports für sich allein. Link-Academy fragt es deshalb zuerst und gibt die Ports frei, sobald LJ Link startet.
+- LJ Link braucht beide Ports für sich allein. Link-Suite Academy fragt es deshalb zuerst und gibt die Ports frei, sobald LJ Link startet.
 
 ## Später
 

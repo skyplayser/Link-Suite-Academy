@@ -13,7 +13,7 @@ labels: bug
 2.
 
 **Umgebung / Environment**
-- Link-Academy-Version (Einstellungen → Über / Settings → About):
+- Version von Link-Suite Academy (Einstellungen → Über / Settings → About):
 - Betriebssystem und Rechner / System and computer:
 - Spiel und Level / Game and level:
 - Bedienung / Input: Tastatur, Bildschirm, MIDI-Controller (welcher?), Klatschen / keyboard, screen, MIDI controller (which?), clapping

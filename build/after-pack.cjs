@@ -1,6 +1,6 @@
 // electron-builder afterPack hook (macOS): the helper apps keep "Electron Helper" as
 // bundle name, which shows up e.g. in Activity Monitor and crash dialogs. Rename them
-// to "Link-Academy Helper …" before the app is signed.
+// to "Link-Suite Academy Helper …" before the app is signed.
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');

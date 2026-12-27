@@ -1,8 +1,8 @@
 {
-  "name": "link-academy",
-  "version": "0.1.0",
-  "productName": "Link-Academy",
-  "description": "Link-Academy: Takt, Auflegen und Licht spielerisch lernen – Programm der Link-Suite.",
+  "name": "link-suite-academy",
+  "version": "0.1.1",
+  "productName": "Link-Suite Academy",
+  "description": "Link-Suite Academy: Takt, Auflegen und Licht spielerisch lernen – Programm der Link-Suite.",
   "license": "EPL-2.0",
   "private": true,
   "type": "module",
@@ -28,13 +28,13 @@
     "icons": "node scripts/make-icons.mjs",
     "levels": "npm run build && node scripts/level.mjs"
   },
-  "homepage": "https://github.com/skyplayser/Link-Academy",
+  "homepage": "https://github.com/skyplayser/Link-Suite-Academy",
   "repository": {
     "type": "git",
-    "url": "https://github.com/skyplayser/Link-Academy.git"
+    "url": "https://github.com/skyplayser/Link-Suite-Academy.git"
   },
   "bugs": {
-    "url": "https://github.com/skyplayser/Link-Academy/issues"
+    "url": "https://github.com/skyplayser/Link-Suite-Academy/issues"
   },
   "devDependencies": {
     "@types/node": "26.6.6",
@@ -48,7 +48,7 @@
   "build": {
     "appId": "de.nextphilm.linkacademy",
     "afterPack": "build/after-pack.cjs",
-    "productName": "Link-Academy",
+    "productName": "Link-Suite Academy",
     "copyright": "© 2026 Philipp Spruck / NEXTPHILM",
     "directories": {
       "output": "release",
@@ -77,10 +77,10 @@
       "identity": "-",
       "minimumSystemVersion": "13.0",
       "hardenedRuntime": false,
-      "artifactName": "Link-Academy-macos-${arch}.${ext}",
+      "artifactName": "Link-Suite-Academy-macos-${arch}.${ext}",
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "Link-Academy hört dein Klatschen und misst die Verzögerung deiner Geräte. Es speichert keinen Ton. Listens for your claps and measures the delay of your devices, stores no audio.",
-        "NSLocalNetworkUsageDescription": "Link-Academy hört den Beat deiner CDJs im lokalen Netz mit (Pro DJ Link). Es sendet nichts an die Player. Listens to the beat of your CDJs, sends nothing."
+        "NSMicrophoneUsageDescription": "Link-Suite Academy hört dein Klatschen und misst die Verzögerung deiner Geräte. Es speichert keinen Ton. Listens for your claps and measures the delay of your devices, stores no audio.",
+        "NSLocalNetworkUsageDescription": "Link-Suite Academy hört den Beat deiner CDJs im lokalen Netz mit (Pro DJ Link). Es sendet nichts an die Player. Listens to the beat of your CDJs, sends nothing."
       },
       "icon": "build/icon.icns"
     },
@@ -93,7 +93,7 @@
           ]
         }
       ],
-      "artifactName": "Link-Academy-windows.${ext}",
+      "artifactName": "Link-Suite-Academy-windows.${ext}",
       "icon": "build/icon.ico",
       "extraResources": [
         {
@@ -120,8 +120,8 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "runAfterFinish": true,
-      "shortcutName": "Link-Academy",
-      "uninstallDisplayName": "Link-Academy"
+      "shortcutName": "Link-Suite Academy",
+      "uninstallDisplayName": "Link-Suite Academy"
     },
     "electronFuses": {
       "runAsNode": false,
@@ -141,7 +141,7 @@
       }
     ],
     "dmg": {
-      "title": "Link-Academy ${version}"
+      "title": "Link-Suite Academy ${version}"
     },
     "electronLanguages": [
       "de",

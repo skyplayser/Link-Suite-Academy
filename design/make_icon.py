@@ -1,8 +1,8 @@
-"""Icon und Logos von Link-Academy aus den Suite-Bausteinen (_tools/make_svgs.py, nur gelesen).
+"""Icon und Logos von Link-Suite Academy aus den Suite-Bausteinen (_tools/make_svgs.py, nur gelesen).
 Aufruf: <python mit fonttools> -B design/make_icon.py
-Schreibt alle 16 Varianten nach design/brand/ und CD/Link-Academy/Logos/SVG/, die in der App gebrauchten nach public/brand/.
+Schreibt alle 16 Varianten nach design/brand/ und CD/Link-Suite-Academy/Logos/SVG/, die in der App gebrauchten nach public/brand/.
 Danach: npx electron scripts/svg2png.cjs design/brand/icon.svg build/icon.png 1024
-        npx electron ../_tools/render.cjs ../CD/Link-Academy/Logos   (PNG, Icons, Favicons, Social, PDF)
+        npx electron ../_tools/render.cjs ../CD/Link-Suite-Academy/Logos   (PNG, Icons, Favicons, Social, PDF)
 
 Zeichen: Doktorhut, dessen Brett aus fünf Streifen in den Suite-Farben besteht.
 """
@@ -50,7 +50,7 @@ def sign_cap(x, y, w, h, mono=None):
     return "".join(out)
 
 
-P = dict(name="Link-Academy", letters="LA", sign=sign_cap, mark=(0, 90), icon=(320, 500, (242, 566, 540, 293)))
+P = dict(name="Link-Suite Academy", letters="LA", sign=sign_cap, mark=(0, 90), icon=(320, 500, (242, 566, 540, 293)))
 
 if __name__ == "__main__":
     W, I, G = M.WHITE, M.INK, M.GREY
@@ -64,7 +64,7 @@ if __name__ == "__main__":
         "wordmark-on-dark.svg": M.wordmark(P, W), "wordmark-on-light.svg": M.wordmark(P, I),
     }
     app = HERE.parent / "public" / "brand"
-    for d in (HERE / "brand", SUITE / "CD" / "Link-Academy" / "Logos" / "SVG"):
+    for d in (HERE / "brand", SUITE / "CD" / "Link-Suite-Academy" / "Logos" / "SVG"):
         d.mkdir(parents=True, exist_ok=True)
         for n, s in files.items():
             (d / n).write_text(s)

@@ -1,6 +1,6 @@
 # Mitmachen / Contributing
 
-Danke, dass du Link-Academy besser machen willst! Thanks for helping to improve Link-Academy!
+Danke, dass du Link-Suite Academy besser machen willst! Thanks for helping to improve Link-Suite Academy!
 
 - **Fehler und Wünsche / Bugs and ideas:** als Issue / as an issue.
 - **Code:** Node.js 22, `npm install`, `npm start`. Vor einem Pull Request / before a pull request: `npm run check`.

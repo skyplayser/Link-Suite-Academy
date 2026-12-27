@@ -1,4 +1,4 @@
-// Kopiert die gemeinsamen Bausteine der Link-Suite (Startanimation, Hinweis „Link-Suite laden“) in Link-Academy, wie dB Link.
+// Kopiert die gemeinsamen Bausteine der Link-Suite (Startanimation, Hinweis „Link-Suite laden“) in Link-Suite Academy, wie dB Link.
 // Quelle: Suite-Launcher design/. Nicht hier anpassen, sondern dort, dann `npm run suite`.
 // Fehlt die Quelle, bleiben die vorhandenen Kopien. EPL-2.0, Link-Suite.
 import { copyFile, mkdir, readFile, stat, writeFile } from "node:fs/promises";

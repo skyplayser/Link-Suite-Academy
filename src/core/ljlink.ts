@@ -1,5 +1,5 @@
 // Schnittstelle zu LJ Link (WebSocket, JSON), nur Empfang. Kopie aus VJ-Link src/core/ljlink.ts ohne die Regeln für
-// VJ-Aktionen (Philipp Spruck / NEXTPHILM, EPL-2.0). LJ Link sendet, Link-Academy hört zu.
+// VJ-Aktionen (Philipp Spruck / NEXTPHILM, EPL-2.0). LJ Link sendet, Link-Suite Academy hört zu.
 export const LJ_PROTOCOL_VERSION = 1;
 export const LJ_DEFAULT_PORT = 8080;
 

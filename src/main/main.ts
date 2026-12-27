@@ -1,4 +1,4 @@
-// Link-Academy – Main-Prozess: Fenster, Lernstand, eigene Musik, CDJs. Aufbau wie dB Link (secureWindow, eine Instanz).
+// Link-Suite Academy – Main-Prozess: Fenster, Lernstand, eigene Musik, CDJs. Aufbau wie dB Link (secureWindow, eine Instanz).
 // Sicherheit: contextIsolation, sandbox, kein nodeIntegration, keine Navigation, kein window.open, schmale Preload-Brücke.
 // Kein Internet, keine Telemetrie. EPL-2.0, Link-Suite.
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, session, shell, systemPreferences } from "electron";
@@ -10,7 +10,7 @@ import { Library, findSticks } from "./library";
 import { Live, now } from "./live";
 import { detectLauncher } from "./suite/launcher-detect";
 
-app.setName("Link-Academy");
+app.setName("Link-Suite Academy");
 if (process.env.LINKACADEMY_DATA) app.setPath("userData", process.env.LINKACADEMY_DATA); // Tests: eigener Datenordner
 const DEMO = process.argv.includes("--demo");
 const DIST = path.join(__dirname, "..", "dist");
@@ -21,7 +21,7 @@ const FILE = () => path.join(app.getPath("userData"), "link-academy.json");
 const arg = (n: string) => process.argv.find(a => a.startsWith(`--${n}=`))?.slice(n.length + 3) ?? "";
 const HOLD = arg("intro") && Number.isFinite(Number(arg("intro"))) ? Number(arg("intro")) : null;
 const NO_INTRO = process.argv.includes("--no-intro") || process.argv.includes("--no-anim"), TEST = !!process.env.LINKACADEMY_DATA;
-const SOURCE = "https://github.com/skyplayser/Link-Academy"; // Ort des Quellcodes im Programm (EPL-2.0 Abschnitt 3.1 a)
+const SOURCE = "https://github.com/skyplayser/Link-Suite-Academy"; // Ort des Quellcodes im Programm (EPL-2.0 Abschnitt 3.1 a)
 const LAUNCHER_PAGE = "https://link-suite.de/"; // feste Adresse, nie aus der Oberfläche
 const lock = () => path.join(app.getPath("userData"), "running.lock");
 let introGiven = false, crashed = false;
@@ -40,7 +40,14 @@ const launcher = async (search: boolean) => (TEST && process.env.LINKACADEMY_FAK
 let win: BrowserWindow | null = null;
 let store: Store;
 
+/** Bis 0.1.0 hieß das Programm „Link-Academy“ und hatte einen eigenen Ordner. Der Lernstand zieht einmal um, das Original bleibt. */
+function moveIn(): void {
+  if (TEST && !process.env.LINKACADEMY_OLD) return;
+  const old = path.join(process.env.LINKACADEMY_OLD ?? path.join(app.getPath("appData"), "Link-Academy"), "link-academy.json");
+  try { fs.mkdirSync(path.dirname(FILE()), { recursive: true }); fs.copyFileSync(old, FILE(), fs.constants.COPYFILE_EXCL); } catch { /* kein alter Stand, oder schon umgezogen */ }
+}
 function loadStore(): Store {
+  moveIn();
   let raw: string;
   try { raw = fs.readFileSync(FILE(), "utf8"); } catch {
     const s = sanitize({});
@@ -64,9 +71,9 @@ function buildMenu(): void {
   const de = store.settings.lang === "de", t = (d: string, e: string) => (de ? d : e);
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     ...(process.platform === "darwin" ? [{ label: app.name, submenu: [
-      { role: "about" as const, label: t("Über Link-Academy", "About Link-Academy") }, { type: "separator" as const },
-      { role: "hide" as const, label: t("Link-Academy ausblenden", "Hide Link-Academy") }, { role: "hideOthers" as const, label: t("Andere ausblenden", "Hide Others") }, { role: "unhide" as const, label: t("Alle einblenden", "Show All") }, { type: "separator" as const },
-      { role: "quit" as const, label: t("Link-Academy beenden", "Quit Link-Academy") }] }] : []),
+      { role: "about" as const, label: t("Über Link-Suite Academy", "About Link-Suite Academy") }, { type: "separator" as const },
+      { role: "hide" as const, label: t("Link-Suite Academy ausblenden", "Hide Link-Suite Academy") }, { role: "hideOthers" as const, label: t("Andere ausblenden", "Hide Others") }, { role: "unhide" as const, label: t("Alle einblenden", "Show All") }, { type: "separator" as const },
+      { role: "quit" as const, label: t("Link-Suite Academy beenden", "Quit Link-Suite Academy") }] }] : []),
     { label: t("Bearbeiten", "Edit"), submenu: [{ role: "undo", label: t("Widerrufen", "Undo") }, { role: "redo", label: t("Wiederholen", "Redo") }, { type: "separator" }, { role: "cut", label: t("Ausschneiden", "Cut") }, { role: "copy", label: t("Kopieren", "Copy") }, { role: "paste", label: t("Einsetzen", "Paste") }, { role: "selectAll", label: t("Alles auswählen", "Select All") }] },
     { label: t("Ansicht", "View"), submenu: [{ role: "togglefullscreen", label: t("Vollbild", "Full Screen") }, { type: "separator" }, { role: "resetZoom", label: t("Originalgröße", "Actual Size") }, { role: "zoomIn", label: t("Vergrößern", "Zoom In") }, { role: "zoomOut", label: t("Verkleinern", "Zoom Out") }] },
   ]));
@@ -81,7 +88,7 @@ let scanning = false;
 function createWindow(): void {
   const th = store.settings.theme, day = th === "day" || (th === "auto" && !nativeTheme.shouldUseDarkColors);
   win = new BrowserWindow({
-    width: 1240, height: 860, minWidth: 900, minHeight: 660, title: "Link-Academy", show: !TEST, autoHideMenuBar: true, backgroundColor: day ? "#EEF1F5" : "#0C0E13",
+    width: 1240, height: 860, minWidth: 900, minHeight: 660, title: "Link-Suite Academy", show: !TEST, autoHideMenuBar: true, backgroundColor: day ? "#EEF1F5" : "#0C0E13",
     webPreferences: { preload: path.join(__dirname, "preload.cjs"), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false, autoplayPolicy: "no-user-gesture-required" }, // Ton auch, wenn nur ein MIDI-Pad gedrückt wurde
   });
   if (TEST) win.showInactive();                                // Probeläufe holen sich nicht den Fokus
@@ -146,7 +153,7 @@ else {
     });
     // Gepackte Programme haben ihr Symbol im Bundle, beim Start aus dem Quelltext setzen wir es hier.
     if (process.platform === "darwin" && !app.isPackaged) app.dock?.setIcon(path.join(app.getAppPath(), "build/icon.png"));
-    app.setAboutPanelOptions({ applicationName: "Link-Academy", applicationVersion: app.getVersion(), copyright: "© 2026 Philipp Spruck / NEXTPHILM · Eclipse Public License 2.0", credits: `Source code / Quellcode: ${SOURCE}`, website: SOURCE });
+    app.setAboutPanelOptions({ applicationName: "Link-Suite Academy", applicationVersion: app.getVersion(), copyright: "© 2026 Philipp Spruck / NEXTPHILM · Eclipse Public License 2.0", credits: `Source code / Quellcode: ${SOURCE}`, website: SOURCE });
     buildMenu();
     createWindow();
     app.on("activate", () => { if (!win) createWindow(); });

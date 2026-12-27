@@ -1,4 +1,4 @@
-// Kopie von Suite-Launcher/design/intro-programm/program-intro.js (Stand 2026-12-27T14:26:29.786Z), unverändert, siehe scripts/copy-suite.mjs
+// Kopie von Suite-Launcher/design/intro-programm/program-intro.js (Stand 2026-12-27T18:07:26.198Z), unverändert, siehe scripts/copy-suite.mjs
 // Link-Suite · gemeinsame Startanimation für jedes Programm (Baustein 1.0, 16.11.2026).
 // Ablauf: Suite-Zeichen → alle acht Programme fächern auf → Suite-Logo → die anderen kehren ins Zeichen zurück, das
 // Suite-Logo löst sich auf → das geöffnete Programm fliegt (FLIP) auf sein Ziel im echten Startbildschirm, dort wird aus

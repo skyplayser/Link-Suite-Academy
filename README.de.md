@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/images/link-academy-icon-256.png" width="128" alt="Logo von Link-Academy">
+  <img src="docs/images/link-suite-academy-icon-256.png" width="128" alt="Logo von Link-Suite Academy">
 </p>
 
-<h1 align="center">Link-Academy</h1>
+<h1 align="center">Link-Suite Academy</h1>
 
 <p align="center">
   <b>Takt, Auflegen und Licht spielerisch lernen.</b><br>
@@ -17,12 +17,12 @@
   <img alt="Version 0.1.0 alpha" src="https://img.shields.io/badge/version-0.1.0%20alpha-FFB020">
   <img alt="Getestet auf einem Mac" src="https://img.shields.io/badge/getestet-ein%20Mac-3DDC84">
   <img alt="Kostenlos" src="https://img.shields.io/badge/Preis-kostenlos-B45CFF">
-  <a href="https://github.com/skyplayser/Link-Academy/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/skyplayser/Link-Academy/total?label=Downloads&color=22C8F0"></a>
+  <a href="https://github.com/skyplayser/Link-Suite-Academy/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/skyplayser/Link-Suite-Academy/total?label=Downloads&color=22C8F0"></a>
   <a href="LICENSE"><img alt="EPL-2.0" src="https://img.shields.io/badge/license-EPL--2.0-FF5C93"></a>
 </p>
 
 <p align="center">
-  <a href="https://link-suite.de/link-academy/">Website</a> &nbsp;·&nbsp;
+  <a href="https://link-suite.de/link-suite-academy/">Website</a> &nbsp;·&nbsp;
   <a href="#download">Download</a> &nbsp;·&nbsp;
   <a href="#link-suite">Link-Suite</a> &nbsp;·&nbsp;
   <a href="https://discord.gg/N6DMca4Bjk">Discord</a> &nbsp;·&nbsp;
@@ -30,11 +30,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/start-de.png" alt="Startbildschirm von Link-Academy mit Lernweg, freiem Üben, eigener Musik und Einrichten">
+  <img src="docs/images/start-de.png" alt="Startbildschirm von Link-Suite Academy mit Lernweg, freiem Üben, eigener Musik und Einrichten">
 </p>
 
 Du willst Takte zählen, die Eins hören, zwei Songs angleichen und den Drop mit dem richtigen Licht treffen. **Genau das übt
-Link-Academy, immer ein paar Minuten am Stück.** Drück, klatsch oder tipp mit und sieh auf die Millisekunde, wie gut du den Beat triffst.
+Link-Suite Academy, immer ein paar Minuten am Stück.** Drück, klatsch oder tipp mit und sieh auf die Millisekunde, wie gut du den Beat triffst.
 
 Es läuft ganz für sich, mit eingebauten Beats. Du brauchst keine Geräte.
 
@@ -52,9 +52,9 @@ Es läuft ganz für sich, mit eingebauten Beats. Du brauchst keine Geräte.
 | **🎚️ Auflegen** | Beatmatchen mit Anzeige und nach Gehör, auf die Phrase einstarten, Bass tauschen, Waveforms lesen, einen Song sortieren. |
 | **💡 Licht** | Die passende Szene zum Song, Dimmer führen, auf die Eins blitzen, Blackout vor dem Drop. |
 | **🎹 Drei Wege zu spielen** | Jedes Spiel geht mit der Tastatur, am Bildschirm (Touch oder Maus) oder mit einem MIDI-Controller wie dem Akai Professional LPD8. Taktspiele hören auch dein Klatschen. |
-| **⏱️ Faire Wertung** | Beim Einrichten misst Link-Academy die Verzögerung von Lautsprecher und Mikrofon. So stört die Technik deine Wertung möglichst wenig. |
+| **⏱️ Faire Wertung** | Beim Einrichten misst Link-Suite Academy die Verzögerung von Lautsprecher und Mikrofon. So stört die Technik deine Wertung möglichst wenig. |
 | **🎵 Eigene Musik** | Auf Wunsch übst du mit Songs aus deiner rekordbox-Sammlung oder vom USB-Stick. |
-| **💿 CDJ-Drive** | Auf Wunsch kommt der Beat von echten CDJs im Netzwerk. Link-Academy hört nur zu. |
+| **💿 CDJ-Drive** | Auf Wunsch kommt der Beat von echten CDJs im Netzwerk. Link-Suite Academy hört nur zu. |
 
 <p align="center">
   <img src="docs/images/lernweg-de.png" width="98%" alt="Lernweg mit Leveln und Sternen">
@@ -69,19 +69,19 @@ Es läuft ganz für sich, mit eingebauten Beats. Du brauchst keine Geräte.
 ## Download
 
 Installieren und aktualisieren geht am einfachsten mit **[Link-Suite](https://link-suite.de/launcher/)** für macOS und Windows.
-Von Hand: [Releases](https://github.com/skyplayser/Link-Academy/releases) und die [Anleitung](docs/INSTALLATION.md).
+Von Hand: [Releases](https://github.com/skyplayser/Link-Suite-Academy/releases) und die [Anleitung](docs/INSTALLATION.md).
 
 ## Datenschutz
 
 Kein Konto, kein Internet, keine Telemetrie. Lernstand und Einstellungen liegen nur auf deinem Computer, in `link-academy.json`
-(macOS: `~/Library/Application Support/Link-Academy`, Windows: `%APPDATA%\Link-Academy`). Lösch den Ordner, dann ist alles weg. Das
+(macOS: `~/Library/Application Support/Link-Suite Academy`, Windows: `%APPDATA%\Link-Suite Academy`). Lösch den Ordner, dann ist alles weg. Das
 Mikrofon ist freiwillig. Es ist nur an, während du ein Spiel mit Klatschen spielst, die Verzögerung misst oder es in den Einstellungen
-testest. Der Ton bleibt kurz im Arbeitsspeicher und wird dann verworfen; gespeichert wird kein Ton. Link-Academy sendet nichts an Player und verändert keine
+testest. Der Ton bleibt kurz im Arbeitsspeicher und wird dann verworfen; gespeichert wird kein Ton. Link-Suite Academy sendet nichts an Player und verändert keine
 rekordbox-Daten.
 
 ## Link-Suite
 
-Link-Academy gehört zur [Link-Suite](https://link-suite.de/), kostenlosen Programmen für DJs, Licht und Visuals. Mit dem, was du
+Link-Suite Academy gehört zur [Link-Suite](https://link-suite.de/), kostenlosen Programmen für DJs, Licht und Visuals. Mit dem, was du
 hier lernst, bist du bereit für [LJ Link](https://link-suite.de/lj-link/), das den Beat deiner Decks ans Lichtpult bringt, oder für
 [VD-Link](https://link-suite.de/vd-link/), das deine Lichtshow in 3D zeigt.
 
@@ -109,12 +109,12 @@ Für Tests: `LINKACADEMY_DATA` setzt einen eigenen Datenordner, `--no-intro` sta
 der EPL-2.0. Sie liegen nur den fertigen Installern bei, nicht diesem Quellcode; eine selbst gebaute Version nimmt stattdessen die
 eingebauten Beats.
 
-Link-Academy ist ein unabhängiges Projekt und kein offizielles Produkt von AlphaTheta / Pioneer DJ, inMusic / Akai Professional,
+Link-Suite Academy ist ein unabhängiges Projekt und kein offizielles Produkt von AlphaTheta / Pioneer DJ, inMusic / Akai Professional,
 ElevenLabs, Apple oder Microsoft. Es wird von ihnen weder unterstützt noch geprüft. rekordbox und PRO DJ LINK sind Marken oder
 eingetragene Marken der AlphaTheta Corporation. Alle anderen Produktnamen und Marken gehören ihren jeweiligen Inhabern und werden nur
 genannt, um die Kompatibilität zu beschreiben.
 
-Link-Academy ist kostenlos. Da es verschenkt wird, haften wir nach den gesetzlichen Regeln nur für Vorsatz und grobe Fahrlässigkeit, für
+Link-Suite Academy ist kostenlos. Da es verschenkt wird, haften wir nach den gesetzlichen Regeln nur für Vorsatz und grobe Fahrlässigkeit, für
 Mängel nur, wenn wir sie arglistig verschwiegen haben (§§ 521, 524 BGB); die Haftung nach dem Produkthaftungsgesetz bleibt unberührt.
 
 [Impressum](https://link-suite.de/impressum/) · [Datenschutz](https://link-suite.de/datenschutz/)
