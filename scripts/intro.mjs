@@ -12,7 +12,7 @@ let port = 9360, failed = 0;
 async function run(name, settings, args, f, env = {}) {
   const p = port++, data = await mkdtemp(path.join(tmpdir(), "linkacademy-intro-"));
   await writeFile(path.join(data, "link-academy.json"), JSON.stringify({ settings }));
-  const app = spawn(electron, [".", `--remote-debugging-port=${p}`, "--mute-audio", ...args], { env: { ...process.env, LINKACADEMY_DATA: data, ...env }, stdio: "ignore" });
+  const app = spawn(electron, [".", `--remote-debugging-port=${p}`, "--mute-audio", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", ...args], { env: { ...process.env, LINKACADEMY_DATA: data, ...env }, stdio: "ignore" });
   const say = (c, info) => { console.log(`${c ? "ok  " : "FAIL"} ${name} ${info}`); if (!c) failed++; };
   try {
     let ws;
