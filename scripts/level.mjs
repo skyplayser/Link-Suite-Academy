@@ -1,6 +1,6 @@
 // Spielt Level von Anfang bis Ende: Ein Spieler, der Song und Regeln kennt, drückt zur richtigen Zeit (auf Wunsch mit menschlicher Streuung).
 // Prüft dabei Punkte, Dauer und Darstellung (abgeschnittener, überlappender oder zu kleiner Text, Bedienelemente außerhalb des Fensters).
-// Aufruf: node scripts/level.mjs alle | arten | s1k2,s3 | tap:2,s1k1:3   Umgebung: APPS, PORT, SIZE=900x660, LANG_=en, THEME=day, NOISE=1, LOOK=5 (nur 5 s ansehen), SCALE=2 (scharfe Bilder), OUT=ordner. EPL-2.0, Link-Suite.
+// Aufruf: node scripts/level.mjs alle | arten | s1k2,s3 | tap:2,s1k1:3   Umgebung: APPS, PORT, SIZE=900x660, LANG_=en, THEME=day, MUSIC=beat|songs|mix, NOISE=1, LOOK=5 (nur 5 s ansehen), SCALE=2 (scharfe Bilder), OUT=ordner. EPL-2.0, Link-Suite.
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -88,7 +88,7 @@ window.__audit=()=>{const root=$(".over")??document.body,out=new Set(),vw=innerW
 
 async function open(k) {
   const port = PORT + k, data = await mkdtemp(path.join(tmpdir(), "linkacademy-level-"));
-  await writeFile(path.join(data, "link-academy.json"), JSON.stringify({ settings: { setupDone: true, calibrated: true, showStart: false, midiLights: false, lang: E.LANG_ ?? "de", theme: E.THEME ?? "night" }, progress: { v: 1, unlockAll: true } }));
+  await writeFile(path.join(data, "link-academy.json"), JSON.stringify({ settings: { setupDone: true, calibrated: true, showStart: false, midiLights: false, lang: E.LANG_ ?? "de", theme: E.THEME ?? "night", music: E.MUSIC ?? "mix" }, progress: { v: 1, unlockAll: true } }));
   const app = spawn(electron, [".", `--remote-debugging-port=${port}`, "--mute-audio", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--no-intro"], { env: { ...process.env, LINKACADEMY_DATA: data }, stdio: "ignore" });
   let ws, id = 0; const wait = new Map(), errors = [];
   for (let i = 0; !ws; i++) {

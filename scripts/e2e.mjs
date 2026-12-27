@@ -10,7 +10,7 @@ import electron from "electron";
 
 const only = process.argv[2]?.split(",");
 if (!only) {
-  const PARTS = ["lektion,tap,silence", "faster,one", "pads,drop", "bass,bpm", "phrase", "fit", "light", "mix", "match,clap,fade", "echo,split", "genres,drive", "mikro,ansicht", "timing", "midi", "poly,pfad", "einrichten,touch", "which,wave,next", "parts,sort", "count", "songs", "songpads,ziehen", "marken", "stufe1", "stufe2", "stufe3"];
+  const PARTS = ["lektion,tap,silence", "faster,one", "pads,drop", "bass,bpm", "phrase", "fit", "light", "mix", "match,clap,fade", "echo,split", "genres,drive", "mikro,ansicht", "timing", "midi", "poly", "pfad", "musik", "einrichten,touch", "which,wave,next", "parts,sort", "count", "songs", "songpads,ziehen", "marken", "stufe1", "stufe2", "stufe3"];
   const t0 = Date.now(), codes = await Promise.all(PARTS.map((p, i) => new Promise(res => {
     const c = spawn(process.execPath, [process.argv[1], p], { env: { ...process.env, LINKACADEMY_PORT: String(9340 + i) } });
     let out = ""; c.stdout.on("data", d => { out += d; }); c.stderr.on("data", d => { out += d; });
@@ -22,7 +22,7 @@ const PORT = Number(process.env.LINKACADEMY_PORT) || 9337, part = n => only.incl
 const SHOTS = path.resolve("docs/screenshots"), data = await mkdtemp(path.join(tmpdir(), "linkacademy-e2e-"));
 await mkdir(SHOTS, { recursive: true });
 // Einrichten ist schon erledigt, außer im Teil, der genau das prüft. „pfad“ beginnt am Ende der ersten Kategorie.
-await writeFile(path.join(data, "link-academy.json"), JSON.stringify({ settings: { setupDone: !part("einrichten") }, progress: part("pfad") ? { v: 1, done: ["l:beat", ...[2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => `s1k1:${i}`)], best: { "l:beat": 100, ...Object.fromEntries([2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => [`s1k1:${i}`, i === 2 ? 62 : i === 4 ? 65 : 95])) } } : { v: 1, unlockAll: only.some(p => p.startsWith("stufe")) } }));
+await writeFile(path.join(data, "link-academy.json"), JSON.stringify({ settings: { setupDone: !part("einrichten"), music: ["pfad", "musik", "stufe1", "stufe2", "stufe3"].some(part) ? "mix" : "beat" }, progress: part("musik") ? { v: 1, done: ["l:beat"] } : part("pfad") ? { v: 1, done: ["l:beat", ...[2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => `s1k1:${i}`)], best: { "l:beat": 100, ...Object.fromEntries([2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => [`s1k1:${i}`, i === 2 ? 62 : i === 4 ? 65 : 95])) } } : { v: 1, unlockAll: only.some(p => p.startsWith("stufe")) } }));
 // Falsches Mikrofon: ein Klatscher alle 0,55 s.
 const SR = 48000, WAV = path.join(data, "klatschen.wav"), n = Math.round(SR * 0.55) * 8, wav = Buffer.alloc(44 + n * 2);
 wav.write("RIFF", 0); wav.writeUInt32LE(36 + n * 2, 4); wav.write("WAVEfmt ", 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(SR, 24); wav.writeUInt32LE(SR * 2, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write("data", 36); wav.writeUInt32LE(n * 2, 40);
@@ -118,7 +118,7 @@ try {
   // Merkt sich, was wann aus welcher Stelle abgespielt wird, und die dekodierten Songs.
   await cmd("Page.addScriptToEvaluateOnNewDocument", { source: `{window.__src=[];window.__dec=[];const S=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(w,o,...x){__src.push({buf:this.buffer,off:o??0});return o===undefined?S.call(this,w):S.call(this,w,o,...x)};const D=BaseAudioContext.prototype.decodeAudioData;BaseAudioContext.prototype.decodeAudioData=async function(d){const b=await D.call(this,d);__dec.push(b);return b}}` });
   // „einrichten“: Was aus dem Lautsprecher kommt, hört das Mikrofon 90 ms später; __knock lässt einen Anschlag hören.
-  if (part("einrichten")) await cmd("Page.addScriptToEvaluateOnNewDocument", { source: `{const C=AudioNode.prototype.connect;let bus;AudioNode.prototype.connect=function(d,...x){if(d instanceof AudioDestinationNode&&!bus){const c=this.context,dl=c.createDelay(1);dl.delayTime.value=.09;const o=c.createMediaStreamDestination();C.call(dl,o);bus={c,dl,o}}if(d instanceof AudioDestinationNode&&!window.__deaf)C.call(this,bus.dl);return C.call(this,d,...x)};
+  if (part("einrichten") || part("musik")) await cmd("Page.addScriptToEvaluateOnNewDocument", { source: `{const C=AudioNode.prototype.connect;let bus;AudioNode.prototype.connect=function(d,...x){if(d instanceof AudioDestinationNode&&!bus){const c=this.context,dl=c.createDelay(1);dl.delayTime.value=.09;const o=c.createMediaStreamDestination();C.call(dl,o);bus={c,dl,o}}if(d instanceof AudioDestinationNode&&!window.__deaf)C.call(this,bus.dl);return C.call(this,d,...x)};
     navigator.mediaDevices.getUserMedia=async()=>bus.o.stream.clone();window.__knock=at=>{const c=bus.c,b=c.createBuffer(1,2400,c.sampleRate),p=b.getChannelData(0);for(let i=0;i<2400;i++)p[i]=(Math.random()*2-1)*.5*Math.exp(-i/250);const s=c.createBufferSource();s.buffer=b;C.call(s,bus.o);s.start(at)};window.__now=()=>bus.c.currentTime;window.__lat=()=>bus.c.outputLatency||bus.c.baseLatency||0}` });
   await cmd("Page.reload"); await sleep(600);
   await js(`for(let i=0;i<100&&!document.querySelector(".pathbar");i++)await new Promise(r=>setTimeout(r,50))`);
@@ -312,6 +312,33 @@ try {
       await js(`for(let i=0;i<200&&!document.querySelector(".sheet-game");i++)await new Promise(r=>setTimeout(r,50))`); await js(pads + BOTS[g]);
       ok(`Nur mit Pads: ${g}`, await js(`return +document.querySelector(".result .bignum").textContent`) === 100); await js(`document.querySelector('.close-btn').click()`);
     }
+  }
+  if (part("musik")) {
+    // Musikwahl: Der Umschalter im Lernweg gilt überall, der auf der Startseite nur für dieses Level.
+    const songs = () => js(`return [...document.querySelectorAll(".step .lab small")].filter(x=>x.textContent.includes("♪")).length`), set = v => js(`document.querySelector('[data-music] [data-v="${v}"]').click()`);
+    await click(".tabs button", "Lernen"); await sleep(200);
+    const mix = await songs(); await set("beat"); const beat = await songs(); await set("songs"); const all = await songs(); await sleep(200); await shot("lernweg-songs"); await set("mix");
+    ok("Lernweg: gemischt, nur Beats, überall Songs", mix > 150 && beat === 0 && all > 240, `${mix}, ${beat}, ${all} von 300 mit Song`);
+    await js(`document.querySelector('[data-step="s1k1:2"]')?.click()`); await sleep(200); await shot("musikwahl-beat");
+    const src = () => js(`return document.querySelector("[data-src].on")?.dataset.src+"|"+(document.querySelector("[data-song]")?.selectedOptions[0].textContent??"")`);
+    ok("Erstes Level: Standard-Beat", (await src()) === "demo|", await src()); await js(`document.querySelector('[data-src="songs"]').click()`); await sleep(100); await shot("musikwahl-song");
+    ok("Umgestellt auf Song", /^songs\|\S/.test(await src()), await src());
+    await js(`const s=document.querySelector("[data-song]");s.value="song:lights1";s.dispatchEvent(new Event("change"));window.__bpm=120`); await click(".over .btn.primary");
+    await js(`for(let i=0;i<300&&!document.querySelector(".sheet-game");i++)await new Promise(r=>setTimeout(r,50))`); await js(PRESS + BOTS.tap);
+    ok("Level mit gewähltem Song gespielt", await js(`return +document.querySelector(".result .bignum").textContent`) >= 90, await js(`return document.querySelector(".result ul").textContent`)); await js(`document.querySelector('.close-btn').click()`);
+    ok("Schritt zählt auch mit anderer Musik", await js(`return document.querySelector('[data-step="s1k1:2"]').classList.contains("done")`));
+
+    // Verzögerung von Hand: Tonausgabe steckt in allem, Mikrofon und MIDI kommen dazu.
+    const val = () => js(`return [...document.querySelectorAll("[data-delay]")].map(x=>x.value).join()`), put = (k, v) => js(`const i=document.querySelector('[data-delay="${k}"]');i.value="${v}";i.dispatchEvent(new Event("change"))`);
+    await click('.status-btns [aria-label="Einstellungen"]'); await sleep(200); await click('[data-sec="delay"]'); await sleep(200);
+    await put("out", 80); await put("mic", 25); await put("midi", -10); await put("out", 100); ok("Verzögerung von Hand: Werte bleiben getrennt", (await val()) === "100,25,-10", await val());
+    await js(`[...document.querySelectorAll(".delay-ctl")][0].querySelector(".btn").click()`); ok("Knopf −5", (await val()) === "95,25,-10", await val());
+    // Wer 60 ms nach dem Klang drückt, sieht bei 95 ms Einstellung 35 ms zu früh und kann das ausgleichen.
+    await js(`const S=AudioBufferSourceNode.prototype.start;window.__starts=[];AudioBufferSourceNode.prototype.start=function(t,...x){__starts.push(t);return S.call(this,t,...x)}`); await click(".delay-test .btn.primary");
+    await js(`await new Promise(r=>setTimeout(r,300));const seen=new Set();for(let k=0;k<14;k++){const n=__now();for(const t of __starts)if(!seen.has(t)&&t>n+.1){seen.add(t);setTimeout(()=>window.dispatchEvent(new KeyboardEvent("keydown",{code:"Space",key:" ",bubbles:true})),(t-n+__lat()+.06)*1000)}await new Promise(r=>setTimeout(r,500))}`);
+    const early = await js(`return document.querySelector('[data-kind="key"]')?.textContent??""`); ok("Klickprobe zeigt den Fehler", (x => x >= 22 && x <= 45)(+(/(\d+) ms zu früh/.exec(early)?.[1] ?? 0)), early); await shot("verzoegerung");
+    await click('[data-kind="key"] .btn'); const v2 = (await val()).split(",").map(Number); ok("Ausgleichen übernimmt den Wert, Rest bleibt", v2[0] >= 50 && v2[0] <= 73 && v2[1] === 25 && v2[2] === -10, v2.join());
+    ok("Danach passt es", /passt genau/.test(await js(`return document.querySelector('[data-kind="key"]').textContent`))); await js(`document.querySelector('.close-btn').click()`);
   }
   if (part("genres")) {
     // Jedes Genre und ein anderes Tempo: gleiches Spiel, gleiche Wertung.

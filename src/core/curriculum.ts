@@ -1,13 +1,16 @@
 // Lernweg: ein Kurs hat drei Stufen (Anfänger, Fortgeschrittener, Profi), jede Stufe zehn Kategorien, jede Kategorie zehn Level
 // dann „Und jetzt am ganzen Song“ mit einem ganzen Übungssong, am Ende Review und Wiederholung. Weitere Kurse neben „Beats“ sind weitere Einträge in COURSES. EPL-2.0, Link-Suite.
 import { T, type Txt } from "./i18n";
+import { spread } from "./music";
 import { altSong } from "./tracks";
 import type { Level } from "./timing";
 
 export type GameId = "tap" | "silence" | "one" | "bpm" | "faster" | "match" | "phrase" | "drop" | "bass" | "light" | "pads" | "fade" | "clap" | "echo" | "split" | "fit" | "poly" | "mix" | "which" | "wave" | "next" | "parts" | "sort" | "count";
 export type LessonStep = { id: string; kind: "lesson"; lesson: string };
-/** song und bpm geben Genre und Tempo vor; ohne sie wählt der Benutzer. */
+/** song und bpm geben Genre und Tempo des Standard-Beats vor; ohne sie wählt der Benutzer. */
 export type GameStep = { id: string; kind: "game"; game: GameId; level: Level; song?: string; bpm?: number; live?: boolean;
+  /** Passender Übungssong, falls das Spiel mit Songs geht; songs: Der Lernweg spielt hier von sich aus den Song. */
+  track?: string; songs?: boolean;
   /** Abschluss der Kategorie: „Und jetzt am ganzen Song“ mit einem ganzen Übungssong. */
   real?: boolean };
 /** review: Fragen zur Kategorie und zu früheren; repeat: die schwächsten Übungen noch einmal. */
@@ -17,12 +20,6 @@ export type Step = LessonStep | GameStep | EndStep;
 export interface Unit { id: string; title: Txt; sub: Txt; color: string; cdj?: boolean; steps: Step[] }
 export interface Stage { title: Txt; sub: Txt; units: Unit[] }
 export interface Course { id: string; title: Txt; sub: Txt; stages: Stage[] }
-
-/** Spiele, die nur einen Puls brauchen: Tempobereich [von, Vorschlag, bis] je Level. */
-export const PULSE: Partial<Record<GameId, readonly (readonly [number, number, number])[]>> = {
-  fade: [[70, 100, 130], [70, 100, 140], [60, 90, 140]], echo: [[60, 90, 120], [60, 90, 120], [55, 80, 110]], split: [[50, 80, 110], [50, 72, 95], [45, 60, 80]],
-  fit: [[80, 110, 140], [70, 100, 140], [60, 90, 140]], poly: [[45, 70, 110], [50, 80, 120], [60, 100, 140]], sort: [[70, 95, 130], [70, 95, 130], [70, 90, 120]],
-};
 
 /** Aufgenommene Songs (tha, thb = Tech-House, poa, pob, poc = Pop, lia, lib = House, hi = Hip-Hop, dk = Techno, gl = Dance-Pop) haben ihr festes Tempo.
  *  Klar gebaut und zuerst dran: dk, hi, lia, lib, tha; danach poa, poc; zuletzt thb, pob, gl mit ungeraden Längen und Pausen. */
@@ -45,17 +42,17 @@ function unit(de: string, en: string, subDe: string, subEn: string, lesson: stri
     if (!m) throw new Error(`Lernweg: ${x}`);
     const song = m[3] ? SONG[m[3] as keyof typeof SONG] : undefined;
     const last = i === all.length - 1;
-    return { id: last ? `${id}:song` : `${id}:${i + 2}`, kind: "game", game: m[1] as GameId, level: Number(m[2]) as Level, ...(last ? { real: true } : {}), ...(song ? { song } : {}), ...(m[4] ? { bpm: Number(m[4]) } : {}) };
+    return { id: last ? `${id}:song` : `${id}:${i + 2}`, kind: "game", game: m[1] as GameId, level: Number(m[2]) as Level, ...(last ? { real: true } : {}), ...(song?.startsWith("song:") ? { song: altSong(song), track: song } : song ? { song } : {}), ...(m[4] ? { bpm: Number(m[4]) } : {}) };
   }), { id: `${id}:review`, kind: "review" }, { id: `${id}:repeat`, kind: "repeat" }];
   return { id, title: T(de, en), sub: T(subDe, subEn), color: COLORS[(unitNo - 1) % 5]!, steps };
 }
 const stage = (title: Txt, sub: Txt, units: () => Unit[]): Stage => { stageNo++; unitNo = 0; return { title, sub, units: units() }; };
 
-/** Lernweg ohne die Songs, deren Datei fehlt: gleiche Übung und gleiche Schrittnummer, nur mit eingebautem Beat. */
+/** Lernweg ohne die Songs, deren Datei fehlt: gleiche Übung und gleiche Schrittnummer, nur mit Standard-Beat. */
 export const courseWith = (c: Course, have: ReadonlySet<string>): Course => ({ ...c, stages: c.stages.map(st => ({ ...st, units: st.units.map(u => ({ ...u, steps: u.steps.map((s): Step => {
-  if (s.kind !== "game" || !s.song?.startsWith("song:") || have.has(s.song)) return s;
-  const { real: _real, ...rest } = s;
-  return { ...rest, song: altSong(s.song) };
+  if (s.kind !== "game" || !s.track || have.has(s.track)) return s;
+  const { real: _real, track: _track, songs: _songs, ...rest } = s;
+  return rest;
 }) })) })) });
 
 export const COURSES: readonly Course[] = [
@@ -99,6 +96,8 @@ export const COURSES: readonly Course[] = [
     ]),
   ] },
 ];
+
+for (const c of COURSES) spread(c.stages.map(st => st.units.filter(u => !u.cdj).map(u => u.steps.filter((s): s is GameStep => s.kind === "game"))));
 
 export const stepsOf = (units: readonly Unit[]): Step[] => units.filter(u => !u.cdj).flatMap(u => u.steps);
 /** Innerhalb einer Stufe geht es der Reihe nach; jede Stufe ist von Anfang an offen. CDJ-Schritte sind immer offen. */

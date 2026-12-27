@@ -1,7 +1,7 @@
 // Ton: Songs laden, Decks abspielen, Zeitpunkt „was hört man gerade“ für die Wertung. EPL-2.0, Link-Suite.
 import { parseAiff } from "../core/aiff";
 import { gridOffset } from "../core/gridfix";
-import { beatAtTime, timeOfBeat, type SongInfo } from "../core/song";
+import { anyStart, beatAtTime, timeOfBeat, hasRun, type SongInfo } from "../core/song";
 import { clickSound, demoSong, renderSong, songInfo, tock } from "../core/synth";
 import { bridge } from "./bridge";
 
@@ -91,6 +91,12 @@ export class Engine {
     return { info: { ...r.info, grid: grid.map(t => t + off) }, buffer };
   }
 
+  /** Derselbe Song im Tempo `bpm`, wie am Pitch-Fader: gleiche Daten mit anderer Abtastrate. */
+  retune(song: Song, bpm: number): Song {
+    const b = song.buffer, sr = Math.round((b.sampleRate * bpm) / song.info.bpm), k = sr / b.sampleRate, out = this.ctx.createBuffer(b.numberOfChannels, b.length, sr);
+    for (let i = 0; i < b.numberOfChannels; i++) out.copyToChannel(b.getChannelData(i), i);
+    return { info: { ...song.info, bpm: song.info.bpm * k, grid: song.info.grid.map(t => t / k) }, buffer: out };
+  }
   deck(song: Song, pan = 0): Deck { const d = new Deck(this, song, pan); this.decks.add(d); return d; }
   stopAll(): void { for (const d of this.decks) d.stop(); this.decks.clear(); }
 }
@@ -104,6 +110,25 @@ export class Pulse implements Clock {
   msPerBeat(): number { return 60000 / this.bpm; }
   play(b: AudioBuffer, beat: number, gain = 1): void { this.nodes.push(this.eng.oneShot(b, this.t0 + (beat * 60) / this.bpm, gain)); }
   stop(): void { for (const n of this.nodes) try { n.stop(); } catch { /* fertig */ } }
+}
+
+/** Puls mit Musik: Ein Übungssong läuft als Schleife mit, seine Beats sind der Puls. Gleiche Bedienung wie Pulse. */
+export class SongPulse implements Clock {
+  private readonly deck: Deck;
+  private readonly t0: number;
+  readonly bpm: number;
+  private readonly nodes: AudioBufferSourceNode[] = [];
+  constructor(private readonly eng: Engine, song: Song, delay = 0.3) {
+    this.t0 = eng.ctx.currentTime + delay; this.bpm = song.info.bpm; this.deck = eng.deck(song);
+    // Die längste durchgehende Strecke in ganzen 4-Takt-Blöcken, höchstens 16 Takte: An der Nahtstelle geht der Beat ohne Lücke weiter.
+    const need = [64, 48, 32].find(n => hasRun(song.info, n)) ?? 32, a = anyStart(song.info, need);
+    this.deck.setVol(0.6, 0.001); this.deck.start(a, this.t0, [a, a + need]);
+  }
+  beat(perf: number): number { return ((this.eng.heard(perf) - this.t0) * this.bpm) / 60; }
+  msPerBeat(): number { return 60000 / this.bpm; }
+  /** Das Metronom tritt zurück, der Song gibt den Beat vor. Die Töne, um die es geht, liegen darüber. */
+  play(b: AudioBuffer, beat: number, gain = 1): void { const metro = b === this.eng.click || b === this.eng.soft; this.nodes.push(this.eng.oneShot(b, this.t0 + (beat * 60) / this.bpm, metro ? gain * 0.25 : Math.min(1.4, gain * 1.4))); }
+  stop(): void { this.deck.stop(); for (const n of this.nodes) try { n.stop(); } catch { /* fertig */ } }
 }
 
 /** Ein Deck: spielt einen Song ab einem Beat, mit Tempo, Lautstärke und Bass-Regler. */

@@ -2,7 +2,7 @@
 // Passt der Schlag?, Zwei Rhythmen. EPL-2.0, Link-Suite.
 import { L } from "../../core/i18n";
 import { clamp, NoteJudge, TapJudge, type Grade } from "../../core/timing";
-import { Pulse } from "../audio";
+import { Pulse, SongPulse } from "../audio";
 import { btn, h } from "../ui";
 import { eachBeat, errText, gradeText, isTap, openClock, TapStage, tapWord, tendency, type Env } from "./env";
 
@@ -10,7 +10,7 @@ const range = (a: number, n: number) => Array.from({ length: n }, (_, i) => a + 
 const shuffle = <T>(v: readonly T[]): T[] => { const a = [...v]; for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k]!, a[i]!]; } return a; };
 /** Klick ohne hohe Anteile, wenn das Mikrofon mithört. */
 const click = (env: Env) => (env.mic ? env.eng.soft : env.eng.click);
-function startPulse(env: Env, bpm = env.bpm): Pulse { const p = new Pulse(env.eng, bpm); env.clean(() => p.stop()); return p; }
+function startPulse(env: Env): Pulse | SongPulse { const p = env.music ? new SongPulse(env.eng, env.song) : new Pulse(env.eng, env.bpm); env.clean(() => p.stop()); return p; }
 
 /** Zeile aus Feldern: welche Noten dran sind (want) und wo man gerade ist (on). */
 class Strip {

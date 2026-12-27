@@ -134,7 +134,8 @@ describe("Lernstand", () => {
   });
 });
 
-import { COURSES, nextStep, openSteps, PULSE, reviewLessons, stepsOf, weakest } from "../src/core/curriculum";
+import { COURSES, nextStep, openSteps, reviewLessons, stepsOf, weakest } from "../src/core/curriculum";
+import { fits, PULSE } from "../src/core/music";
 import { LESSONS } from "../src/core/lessons";
 import { parseAiff } from "../src/core/aiff";
 import { TRACKS } from "../src/core/tracks";
@@ -161,9 +162,17 @@ describe("Lernweg", () => {
       const p = PULSE[s.game]?.[s.level - 1], d = SONGS.find(x => x.id === s.song);
       if (p) { expect(s.song, s.id).toBeUndefined(); expect(s.bpm!, s.id).toBeGreaterThanOrEqual(p[0]); expect(s.bpm!, s.id).toBeLessThanOrEqual(p[2]); }
       else if (s.game === "faster") expect(s.song).toBeUndefined();
-      else if (s.song?.startsWith("song:")) { expect(TRACKS.some(t => t.id === s.song), s.id).toBe(true); expect(s.bpm).toBeUndefined(); expect(["tap", "silence", "one", "clap", "bpm", "light", "mix", "which", "wave", "next", "parts", "count"]).toContain(s.game); }
-      else { expect(d, s.id).toBeDefined(); if (s.game !== "bpm") { expect(s.bpm!, s.id).toBeGreaterThanOrEqual(d!.range[0]); expect(s.bpm!, s.id).toBeLessThanOrEqual(d!.range[1]); } }
+      else { expect(d, s.id).toBeDefined(); if (s.bpm !== undefined) { expect(s.bpm!, s.id).toBeGreaterThanOrEqual(d!.range[0]); expect(s.bpm!, s.id).toBeLessThanOrEqual(d!.range[1]); } }
     }
+  });
+  it("spielt oft Songs: in jeder Stufe, nur passende, nie dreimal nacheinander denselben", () => {
+    const g = stages.map(s => stepsOf(s.units).filter(x => x.kind === "game")), n = g.map(x => x.filter(s => s.songs).length);
+    expect(n[0]).toBeGreaterThanOrEqual(45); expect(n[1]).toBeGreaterThanOrEqual(65); expect(n[2]).toBeGreaterThanOrEqual(60);
+    expect(g.flat().filter(s => s.track).length).toBeGreaterThan(250);
+    for (const s of g.flat()) { if (s.track) expect(fits(s.game, s.level, s.track), `${s.id} ${s.track}`).toBe(true); if (s.songs || s.real) expect(s.track, s.id).toBeDefined(); expect(s.song ?? "").not.toMatch(/^song:/); }
+    for (const x of g) { const l = x.filter(s => s.songs).map(s => s.track); l.forEach((t, i) => expect(i > 1 && t === l[i - 1] && t === l[i - 2]).toBe(false)); }
+    for (const s of stepsOf(a.slice(0, 1)).slice(1, 5)) expect(s).not.toHaveProperty("songs");   // ganz am Anfang nur der einfache Beat
+    expect(sanitize({}).settings.music).toBe("mix"); expect(sanitize({ settings: { music: "songs" } }).settings.music).toBe("songs"); expect(sanitize({ settings: { music: 1 } }).settings.music).toBe("mix");
   });
   it("wird von Stufe zu Stufe schwerer", () => {
     const avg = (u: typeof a) => { const g = stepsOf(u).flatMap(s => (s.kind === "game" ? [s.level] : [])); return g.reduce((x, y) => x + y, 0) / g.length; };
@@ -233,7 +242,7 @@ describe("Drücken oder klatschen", () => {
   it("merkt sich die Eingabe", () => { expect(sanitize({}).settings.clapBy).toBe("auto"); expect(sanitize({ settings: { clapBy: "tap" } }).settings.clapBy).toBe("tap"); expect(sanitize({ settings: { clapBy: "x" } }).settings.clapBy).toBe("auto"); });
 });
 
-import { DEFAULTS as DEF, setDelay, steadyShift } from "../src/core/progress";
+import { DEFAULTS as DEF, extraDelay, setDelay, setExtraDelay, setOutDelay, steadyShift } from "../src/core/progress";
 describe("Verzögerung je Eingabe", () => {
   it("Messen rückt Tasten und Pads gemeinsam, das eigene Timing nur die benutzte Eingabe", () => {
     const s = structuredClone(DEF.settings);
@@ -242,6 +251,12 @@ describe("Verzögerung je Eingabe", () => {
     setDelay(s, "key", 100, true); expect([s.offsetMs, s.padOffsetMs]).toEqual([100, 65]);
     setDelay(s, "clap", 131.4); expect([s.offsetMs, s.micOffsetMs]).toEqual([100, 131]);
     expect(sanitize({ settings: { offsetMs: 128 } }).settings.padOffsetMs).toBe(128);
+  });
+  it("Von Hand: Tonausgabe rückt alles, Mikrofon und MIDI zählen dazu", () => {
+    const s = structuredClone(DEF.settings), v = () => [s.offsetMs, extraDelay(s, "clap"), extraDelay(s, "pad")];
+    expect(v()).toEqual([0, 0, 0]); setOutDelay(s, 80); expect(v()).toEqual([80, 0, 0]); expect([s.micOffsetMs, s.padOffsetMs]).toEqual([80, 80]); expect(s.micCalibrated).toBe(false);
+    setExtraDelay(s, "clap", 25); setExtraDelay(s, "pad", -10); setOutDelay(s, 100.4); expect(v()).toEqual([100, 25, -10]); expect(s.calibrated && s.micCalibrated).toBe(true);
+    setOutDelay(s, 5000); expect(s.offsetMs).toBe(1200);
   });
   it("bietet den Ausgleich nur an, wenn jemand gleichmäßig versetzt ist", () => {
     expect(steadyShift({ ms: -34.6, spread: 12, n: 32 })).toBe(-35); expect(steadyShift({ ms: -34, spread: 40, n: 32 })).toBe(0);

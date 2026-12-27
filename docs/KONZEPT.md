@@ -30,8 +30,7 @@ Eintrag in `COURSES`.
 
 Jede Kategorie endet mit zwei weiteren Schritten:
 
-- **Und jetzt am ganzen Song:** Nach den zehn Leveln wendet man das Gelernte an einem ganzen Übungssong an. Die ersten sechs
-  Kategorien üben sonst nur mit den eingebauten Beats, danach kommen die Songs auch zwischendrin vor.
+- **Und jetzt am ganzen Song:** Nach den zehn Leveln wendet man das Gelernte an einem ganzen Übungssong an.
 - **Review:** Rückblick auf die Lektion, dann ihre Fragen und bis zu drei aus früheren Kategorien. Falsche Fragen kommen noch einmal.
 - **Wiederholung:** die zwei Übungen der Kategorie mit den wenigsten Punkten.
 
@@ -77,6 +76,19 @@ Kurze Recherche im Dezember 2026. Was gut belegt ist und was nur gängige Übung
 
 Ausgewertet wurden Suchergebnisse und Zusammenfassungen, nicht jede Arbeit im Volltext.
 
+## Musik wählen
+
+Oben im Lernweg (und in den Einstellungen unter „Üben“) steht **Gemischt**, **Standard-Beat** oder **Songs**. Gemischt ist voreingestellt:
+Die ersten Level laufen mit dem einfachen Beat, danach kommt in Stufe 1 etwa jedes zweite Level mit einem Übungssong, später die meisten.
+Von 300 Leveln spielen so 187 einen Song, mit „Songs“ sind es 263. In den übrigen geht es um den nackten Klang (Weniger Klick, Passt der
+Schlag?, Schneller oder langsamer?, Beat sortieren) oder um ein Tempo, das kein Song hat. Auf der Startseite jedes Levels lässt sich die Musik
+für dieses Level umstellen und ein anderer Song wählen. Der Fortschritt zählt immer gleich.
+
+Welcher Song für welches Spiel taugt und welcher zu welchem Level gehört, steht in `src/core/music.ts`. Die Takt-Spiele starten nur dort, wo
+der Beat lange genug durchläuft (`runs` in `tracks.ts`), jedes Mal woanders. Beim Auflegen ist Deck B ein zweiter Song in ähnlichem Tempo
+(bis 6 % Unterschied), sonst ein eingebauter Beat. Drück-Echo, Unterteilen und Zwei Rhythmen legen den Song unter den Puls.
+Wer übers Mikrofon klatscht, bekommt bei „Gemischt“ eher Beats, weil Musik aus Lautsprechern die Erkennung stört.
+
 ## Eingebaute Beats
 
 Alle Songs erzeugt das Programm selbst (`src/core/synth.ts`), ohne Samples und ohne fremde Musik: einfacher Beat (70–180 BPM),
@@ -100,6 +112,9 @@ nur das eigene Klatschen zählt.
   Eingang minus Taste. Die Differenz ist der Wert für Tasten und Pads. Niemand muss dabei im Takt sein. Die acht Anschläge werden
   übereinandergelegt, damit auch leise Gummi-Pads zu hören sind. Reicht das nicht, wird nichts geschätzt, sondern man tippt 16 Klicks
   im Takt mit. (Die Eingangslatenz, die Chromium meldet, taugt dafür nicht: 2,7 ms, wo macOS für ein eingebautes Mikrofon 62 ms nennt.)
+- **Von Hand einstellen** (`src/renderer/delay.ts`, Einstellungen → Verzögerung). Tonausgabe, Toneingang und MIDI haben je einen Wert.
+  Die Tonausgabe steckt in jeder Eingabe, Mikrofon und MIDI kommen dazu. Ein mitlaufender Klick zeigt sofort, wie weit man daneben liegt,
+  und „Ausgleichen“ übernimmt das Mittel der letzten zwölf Schläge.
 - **Eigenes Timing.** Tasten, Pads und Klatschen haben je einen eigenen Wert. Wer in Beat-Tipper, Finde die Eins oder Klatsch mit
   gleichmäßig versetzt liegt (Streuung bis 25 ms, ab 8 ms), bekommt „Auf mein Timing einstellen“ angeboten. Nur bei eingebauten
   Beats, denn bei eigener Musik kann auch das Beatgrid versetzt sein. Wer Ausgabegerät oder Mikrofon wechselt, wird an eine neue
@@ -135,7 +150,7 @@ sie mit eingebauten Beats, Übungssongs und eigener Musik mit rekordbox-Phrasen.
 Die Songdateien liegen nur den Installern bei, nicht dem Quellcode (`.gitignore`). Fehlen sie, nimmt der Lernweg die eingebauten Beats
 (`courseWith` in `src/core/curriculum.ts`).
 
-**Neuer Übungssong:** Datei nach `public/songs/<name>.opus`, Eintrag in `src/core/tracks.ts` (Tempo, erster Beat, Teile in Takten).
+**Neuer Übungssong:** Datei nach `public/songs/<name>.opus`, Eintrag in `src/core/tracks.ts` (Tempo, erster Beat, durchlaufende Strecken, Teile in Takten).
 Umwandeln: `ffmpeg -i song.wav -map_metadata -1 -metadata comment="AI-generated with ElevenLabs Music" -af volume=-7dB -c:a libopus -b:a 128k public/songs/<name>.opus`, Ziel rund −19 LUFS
 wie die eingebauten Beats. `npm run e2e -- songs` prüft, ob die Kicks nach dem Umwandeln noch auf dem Raster liegen.
 

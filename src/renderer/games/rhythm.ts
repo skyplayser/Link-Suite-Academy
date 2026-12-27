@@ -1,6 +1,6 @@
 // Takt-Spiele: Beat-Tipper, Stille Takte, Finde die Eins, BPM-Jäger, Schneller/langsamer, Pad-Takt. EPL-2.0, Link-Suite.
 import { L } from "../../core/i18n";
-import { phraseStarts, grooveStart, lastBeat } from "../../core/song";
+import { phraseStarts, anyStart, lastBeat } from "../../core/song";
 import { drumLoop } from "../../core/synth";
 import { bpmScore, clamp, mean, TapJudge, tapTempo } from "../../core/timing";
 import { btn, h } from "../ui";
@@ -59,7 +59,7 @@ export function silence(env: Env): void {
 export function one(env: Env): void {
   const bars = [8, 12, 16][env.level - 1]!, need = bars * 4 + 12;
   // Zufälliger Einstieg, damit der erste hörbare Beat nicht die Eins verrät.
-  const c = openClock(env, need, 8, grooveStart(env.song.info, need + 12) + Math.floor(Math.random() * 4));
+  const c = openClock(env, need, 8, anyStart(env.song.info, need + 12) + Math.floor(Math.random() * 4));
   if (!c) return;
   const j = new TapJudge(range(c.first, bars, 4), env.level);
   const onTap = (t: number) => {
@@ -94,7 +94,7 @@ export function bpm(env: Env): void {
     let truth: () => number, stop = () => {};
     if (env.live) { const c = openClock(env, 0, 0); if (!c) return; truth = () => 60000 / c.clock.msPerBeat(); }
     else {
-      const d = env.eng.deck(env.song), from = grooveStart(env.song.info, 64);
+      const d = env.eng.deck(env.song), from = anyStart(env.song.info, 63);
       d.setRate(1 + (Math.random() - 0.5) * 0.16);              // jede Runde ein anderes Tempo
       d.start(from, undefined, [from, from + 64]);
       truth = () => d.bpm; stop = () => d.stop();

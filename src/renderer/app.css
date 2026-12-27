@@ -326,3 +326,8 @@ button,.tempo,.pitch{touch-action:manipulation} .vslider,.pitch,.tempo,.hold-btn
 /* Schmales Fenster: Der lange Name soll die Knöpfe nicht in eine zweite Zeile schieben. */
 @media (max-width:1080px){.logo img{height:19px} .status>.pill:not(.strong){display:none}}
 @media (max-width:980px){.top{gap:12px} .tabs button{padding:6px 10px}}
+/* Musikwahl im Lernweg, Verzögerung von Hand */
+.music-row{gap:8px;flex-wrap:nowrap} .pathbar>.row>.music-row{margin-left:auto} .music-row svg.i{width:16px;height:16px;color:var(--muted)}
+.delay-name{flex:1;min-width:0;flex-wrap:nowrap} .delay-name svg.i{width:20px;height:20px;flex:none;color:var(--muted)}
+.delay-ctl{gap:6px;flex-wrap:nowrap} .delay-ctl .btn{padding:6px 9px;min-width:38px;justify-content:center} .delay-ctl input{width:70px;text-align:right;font-variant-numeric:tabular-nums}
+.delay-test{margin-top:14px} .delay-test .tap-pad{width:96px;height:96px;flex:none} .delay-test .tap-pad b{font-size:16px} .delay-go{flex-wrap:nowrap;gap:18px} .delay-list:empty{display:none}

@@ -1,6 +1,6 @@
 // Auflege-Spiele: Beatmatch, Phrasen-Zähler, Einstarten, Bass-Tausch. EPL-2.0, Link-Suite.
 import { L } from "../../core/i18n";
-import { grooveStart, lastBeat, phraseStarts } from "../../core/song";
+import { anyStart, grooveStart, lastBeat, phraseStarts } from "../../core/song";
 import { beatPoints, clamp, mean, phaseDiff } from "../../core/timing";
 import type { Clock } from "../audio";
 import { btn, h } from "../ui";
@@ -26,7 +26,7 @@ export function match(env: Env): void {
   } else {
     // Deck B ist schon mit leicht falschem Tempo erzeugt (main.ts, deckB).
     const sb = env.songB, a = env.eng.deck(env.song, -0.35), b = env.eng.deck(sb, 0.35);
-    const ga = grooveStart(env.song.info, 64), gb = grooveStart(sb.info, 64), t0 = env.eng.ctx.currentTime + 0.15;
+    const ga = anyStart(env.song.info, 63), gb = anyStart(sb.info, 63), t0 = env.eng.ctx.currentTime + 0.15;
     a.start(ga, t0, [ga, ga + 64]);
     b.start(gb, t0 + (0.15 + Math.random() * 0.6) * (a.msPerBeat() / 1000), [gb, gb + 64]);
     a.setVol(0.8); b.setVol(0.8);

@@ -52,7 +52,8 @@ Es läuft ganz für sich, mit eingebauten Beats. Du brauchst keine Geräte.
 | **🎚️ Auflegen** | Beatmatchen mit Anzeige und nach Gehör, auf die Phrase einstarten, Bass tauschen, Waveforms lesen, einen Song sortieren. |
 | **💡 Licht** | Die passende Szene zum Song, Dimmer führen, auf die Eins blitzen, Blackout vor dem Drop. |
 | **🎹 Drei Wege zu spielen** | Jedes Spiel geht mit der Tastatur, am Bildschirm (Touch oder Maus) oder mit einem MIDI-Controller wie dem Akai Professional LPD8. Taktspiele hören auch dein Klatschen. |
-| **⏱️ Faire Wertung** | Beim Einrichten misst Link-Suite Academy die Verzögerung von Lautsprecher und Mikrofon. So stört die Technik deine Wertung möglichst wenig. |
+| **⏱️ Faire Wertung** | Beim Einrichten misst Link-Suite Academy die Verzögerung von Lautsprecher und Mikrofon. So stört die Technik deine Wertung möglichst wenig. Jeden Wert kannst du auch von Hand einstellen. |
+| **🎶 Beat oder Song** | Üb mit dem Standard-Beat, mit zehn Übungssongs (mit KI erzeugt) oder gemischt. Umstellen kannst du in jedem Level. |
 | **🎵 Eigene Musik** | Auf Wunsch übst du mit Songs aus deiner rekordbox-Sammlung oder vom USB-Stick. |
 | **💿 CDJ-Drive** | Auf Wunsch kommt der Beat von echten CDJs im Netzwerk. Link-Suite Academy hört nur zu. |
 

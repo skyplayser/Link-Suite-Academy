@@ -1,6 +1,6 @@
 // Umgebung, die jedes Spiel bekommt, und gemeinsame Bauteile der Takt-Spiele. EPL-2.0, Link-Suite.
 import { L } from "../../core/i18n";
-import { grooveStart } from "../../core/song";
+import { anyStart } from "../../core/song";
 import { median, type Grade, type Level } from "../../core/timing";
 import type { Clock, Deck, Engine, Song } from "../audio";
 import type { LiveLink } from "../live";
@@ -15,6 +15,8 @@ export interface Env {
   song: Song; songB: Song; live: LiveLink | null;
   /** Tempo der Spiele, die nur einen Puls brauchen. */
   bpm: number;
+  /** Statt des Klicks läuft `song` als Puls mit. */
+  music: boolean;
   /** Mikrofon hört Klatschen: nur weiche Klänge spielen. */
   mic: boolean;
   /** Persönlicher Versatz (ms) aus „Verzögerung messen“. */
@@ -58,7 +60,7 @@ export function openClock(env: Env, need: number, lead: number, from?: number): 
     if (n === null || b === null) { env.abort(L("Kein Player läuft. Starte einen Song am CDJ.", "No player is running. Start a song on the CDJ.")); return null; }
     return { clock: env.live.clock(n), first: Math.ceil((b + lead) / 4) * 4, deck: null };
   }
-  const start = from ?? grooveStart(env.song.info, need + lead + 8), deck = env.eng.deck(env.song);
+  const start = from ?? anyStart(env.song.info, need + lead + 8), deck = env.eng.deck(env.song);
   deck.start(start);
   return { clock: deck, first: Math.ceil((start + lead) / 4) * 4, deck };
 }

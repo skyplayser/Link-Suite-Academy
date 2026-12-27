@@ -1,5 +1,12 @@
 # Changelog
 
+## Noch nicht veröffentlicht / Unreleased
+
+- Übungssongs viel öfter: in 187 statt 60 von 300 Leveln, auf Wunsch in 263 / Practice songs far more often: in 187 of 300 levels, 263 if you like
+- Musik wählbar: Gemischt, Standard-Beat oder Songs, für den ganzen Lernweg und in jedem Level / Choose the music: mixed, standard beat or songs, for the whole path and in every level
+- Songs jetzt auch in Phrasen-Zähler, Pad-Takt, Einstarten, Beatmatch, Bass-Tausch, Drück-Echo, Unterteilen und Zwei Rhythmen / Songs now also in eight more games
+- Verzögerung von Tonausgabe, Mikrofon und MIDI von Hand einstellbar, mit Klick zum Prüfen / Set the delay of sound output, microphone and MIDI by hand, with a click to check against
+
 ## 0.1.1 – Alpha
 
 Neuer Name / New name: **Link-Suite Academy** (bisher / formerly „Link-Academy“).

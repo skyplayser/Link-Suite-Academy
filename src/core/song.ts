@@ -12,6 +12,8 @@ export interface SongInfo {
   phrases: Phrase[];
   /** Beat, ab dem der Beat durchgehend kräftig läuft, falls bekannt. */
   groove?: number;
+  /** Strecken [von, bis) in Beats, auf denen der Beat ohne Pause durchläuft, falls gemessen. */
+  runs?: readonly (readonly [number, number])[];
   /** Pop: Der Drop heißt Refrain. */
   pop?: boolean;
 }
@@ -60,9 +62,19 @@ export function phraseStarts(s: SongInfo): number[] {
   return out;
 }
 
+/** Alle Stellen (alle 4 Takte), ab denen der Beat `need` Beats lang durchläuft. Leer, wenn das nicht gemessen ist. */
+export const runStarts = (s: SongInfo, need: number): number[] => (s.runs ?? []).flatMap(([a, b]) => { const out: number[] = []; for (let x = a; x + need < Math.min(b + 1, lastBeat(s)); x += 16) out.push(x); return out; });
+export const hasRun = (s: SongInfo, need: number): boolean => runStarts(s, need).length > 0;
+/** Wie grooveStart, aber jedes Mal woanders im Song, damit man ihn nicht auswendig lernt. */
+export function anyStart(s: SongInfo, need: number, r: () => number = Math.random): number {
+  const all = runStarts(s, need);
+  return all.length ? all[Math.floor(r() * all.length)]! : grooveStart(s, need);
+}
+
 /** Startpunkt mit deutlichem Beat: erster Drop oder Strophe mit genug Platz, sonst nach 16 Takten. */
 export function grooveStart(s: SongInfo, need: number): number {
-  const end = lastBeat(s);
+  const end = lastBeat(s), all = runStarts(s, need);
+  if (all.length) return s.groove !== undefined && all.includes(s.groove) ? s.groove : all[0]!;
   if (s.groove !== undefined && s.groove + need < end) return s.groove;
   const c = s.phrases.find(p => (p.kind === "drop" || p.kind === "verse") && p.beat % 4 === 0 && p.beat + need < end);
   if (c) return c.beat;

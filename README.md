@@ -52,7 +52,8 @@ It runs entirely on its own with built-in beats. You do not need any equipment.
 | **🎚️ DJing** | Beatmatch by display and by ear, start on the phrase, swap the bass, read waveforms, put a song in order. |
 | **💡 Lighting** | Pick the scene that fits the song, ride the dimmer, flash on the One, blackout before the drop. |
 | **🎹 Three ways to play** | Every game works with the keyboard, on screen (touch or mouse) or with a MIDI controller such as the Akai Professional LPD8. Rhythm games also listen to your claps. |
-| **⏱️ Fair timing** | The setup measures the delay of your speakers and microphone, so your gear affects your score as little as possible. |
+| **⏱️ Fair timing** | The setup measures the delay of your speakers and microphone, so your gear affects your score as little as possible. You can also set every value by hand. |
+| **🎶 Beat or song** | Practise with the standard beat, with ten practice songs (AI-generated) or a mix. You can switch in every level. |
 | **🎵 Your own music** | Optionally practise with tracks from your rekordbox library or a USB stick. |
 | **💿 CDJ-Drive** | Optionally take the beat from real CDJs on the network. Link-Suite Academy only listens. |
 

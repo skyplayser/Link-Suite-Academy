@@ -16,6 +16,8 @@ export interface SetupDeps {
   test: () => void; tick: (f: () => void) => void; navPause: () => void; micErr: () => string;
   /** Selbst mittippen statt messen; danach geht es mit `then` weiter. */
   manual: (then: () => void) => void;
+  /** Werte von Hand einstellen (Einstellungen, Verzögerung). */
+  byHand: () => void;
   midiPanel: (el: HTMLElement) => void;
 }
 
@@ -60,7 +62,7 @@ export function openSetup(d: SetupDeps, then: () => void, at: SetupStep = "sound
         h("li", null, L("Dann tippst du 8-mal fest auf deine Taste oder dein Pad. Der Takt ist dabei egal.", "Then you tap your key or pad firmly 8 times. Timing does not matter here."))),
       h("div", { class: "srcbox" }, pick(L("Mikrofon", "Microphone"), ins, s.inId, id => { s.inId = id; }), h("small", { class: "muted" }, L("Bei Bluetooth-Kopfhörern wähl hier das Mikrofon des Computers, nicht das des Kopfhörers. Die Aufnahme wird nur im Speicher ausgewertet und sofort verworfen.", "With Bluetooth headphones, choose the computer’s microphone here, not the one in the headphones. The recording is only analysed in memory and discarded right away."))),
       err ? h("div", { class: "note err", role: "alert" }, err) : null,
-      h("div", { class: "row" }, go, btn(L("Ohne Mikrofon: selbst mittippen", "Without a microphone: tap along"), "big", () => d.manual(() => openSetup(d, then, "delay", only))), skip("delay")));
+      h("div", { class: "row" }, go, btn(L("Ohne Mikrofon: selbst mittippen", "Without a microphone: tap along"), "big", () => d.manual(() => openSetup(d, then, "delay", only))), only ? btn(L("Von Hand einstellen", "Set by hand"), "ghost big", d.byHand) : null, skip("delay")));
     if (s.calibrated && !err) o.body.querySelector(".srcbox")!.append(h("div", { class: "note" }, L(`Eingestellt: ${s.offsetMs} ms für Tasten, ${s.padOffsetMs} ms für Pads${s.micCalibrated ? `, ${s.micOffsetMs} ms fürs Klatschen` : ""}. Du kannst jederzeit neu messen.`, `Set: ${s.offsetMs} ms for keys, ${s.padOffsetMs} ms for pads${s.micCalibrated ? `, ${s.micOffsetMs} ms for clapping` : ""}. You can measure again at any time.`)),
       h("div", { class: "row" }, btn(only ? L("Fertig", "Done") : L("Weiter", "Next"), "big", () => next("delay"))));
     go.focus();
@@ -129,7 +131,7 @@ export function openSetup(d: SetupDeps, then: () => void, at: SetupStep = "sound
       h("div", { class: "ways three-ways" }, ...([["keyboard", L("Tasten", "Keys"), s.offsetMs], ["pads", "Pads", s.padOffsetMs], ["mic", L("Klatschen", "Clapping"), s.micOffsetMs]] as const).map(([ic, t, v]) => h("div", null, icon(ic), h("b", null, t), h("span", { class: "bignum" }, `${v} ms`)))),
       s.offsetMs > 150 ? h("div", { class: "note warn" }, L("Das ist viel, typisch für Bluetooth. Es wird ausgeglichen, mit Kabel übst du aber leichter.", "That is a lot, typical of Bluetooth. It is compensated, but practising with a cable is easier.")) : null,
       h("p", { class: "muted" }, L("Fühlt es sich im Spiel trotzdem versetzt an, kannst du nach dem Spiel „Auf mein Timing einstellen“ wählen.", "If it still feels off in a game, choose “Adjust to my timing” after the game.")),
-      h("div", { class: "row" }, go, btn(L("Noch einmal messen", "Measure again"), "ghost big", () => void delay())));
+      h("div", { class: "row" }, go, btn(L("Noch einmal messen", "Measure again"), "ghost big", () => void delay()), only ? btn(L("Von Hand anpassen", "Adjust by hand"), "ghost big", d.byHand) : null));
     setTimeout(() => go.focus(), 700);
   };
 

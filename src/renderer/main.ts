@@ -2,8 +2,9 @@
 import { COURSES, courseWith, nextStep, openSteps, reviewLessons, stepsOf, weakest, type EndStep, type GameId, type GameStep, type LessonStep, type Step, type Unit } from "../core/curriculum";
 import { clapped, L, say, setLang, type Txt } from "../core/i18n";
 import { LESSONS, type Art, type Quiz } from "../core/lessons";
-import { dayKey, record, setDelay, steadyShift, streak, type InputKind, type Store } from "../core/progress";
+import { dayKey, delayOf, record, setDelay, steadyShift, streak, type InputKind, type Store } from "../core/progress";
 import { BASIC, SONGS, type SongDef } from "../core/synth";
+import { mixable, tracksFor, type Music } from "../core/music";
 import { TRACKS as ALL_TRACKS } from "../core/tracks";
 import { sections } from "../core/song";
 import { partName } from "../core/structure";
@@ -16,14 +17,16 @@ import { isTap, type Env, type Press, type Result } from "./games/env";
 import { LiveLink } from "./live";
 import { Mic, audioDevices } from "./mic";
 import { Midi } from "./midi";
+import { delayPanel } from "./delay";
 import { openSetup, type SetupStep } from "./setup";
 import { Start } from "./start";
 import { Wave } from "./games/wave";
 import { btn, h, icon, stars } from "./ui";
 
 type Tab = "path" | "train" | "music" | "drive";
-type Sec = "audio" | "midi" | "learn" | "ui" | "about";
-type Source = "demo" | "own" | "live";
+type Sec = "audio" | "delay" | "midi" | "learn" | "ui" | "about";
+/** demo = Standard-Beat, songs = Übungssongs, own = eigene Musik, live = CDJ-Drive. */
+type Source = "demo" | "songs" | "own" | "live";
 
 const { store, demo, version, tracks } = await bridge.init() as { store: Store; demo: boolean; version: string; tracks: string[] };
 const TRACKS = ALL_TRACKS.filter(t => tracks.includes(t.id)); // Selbst gebaute Versionen haben keine Songdateien.
@@ -32,7 +35,7 @@ const save = () => void bridge.save(store);
 let engine: Engine | null = null;
 const eng = () => { if (!engine) { engine = new Engine(S.volume); if (S.outId) void engine.setOutput(S.outId); } return engine; };
 const live = new LiveLink(eng), midi = new Midi(() => S, save), mic = new Mic(eng, () => S);
-let tab: Tab = "path", source: Source = "demo", demoId = BASIC, demoBpm: number | null = null, ownId: string | null = null, rows: TrackRow[] = [], scanned = "", query = "";
+let tab: Tab = "path", source: Source | null = null, demoId = BASIC, songId: string | null = null, demoBpm: number | null = null, ownId: string | null = null, rows: TrackRow[] = [], scanned = "", query = "";
 let refresh: () => void = () => {};                             // aktualisiert den offenen Tab bei Gerätewechsel
 const tickers = new Set<() => void>(), leave: (() => void)[] = [];   // leave: Aufräumen beim Verlassen eines Tabs
 const app = document.getElementById("app")!;
@@ -95,13 +98,15 @@ const course = courseWith(COURSES[0]!, new Set(tracks));
 const clapsIn = (g: GameDef): boolean => (g.claps ? S.clapBy === "mic" || (S.clapBy === "auto" && (S.micCalibrated || S.mic)) : !!g.mic && S.mic);
 /** Spieltext passend zur Eingabe: „Drück mit“ oder „Klatsch mit“. */
 const said = (g: GameDef, t: Txt): string => (clapsIn(g) ? clapped(say(t)) : say(t));
-/** Eingebaute Beats und Übungssongs. */
-const songDef = (id: string) => SONGS.find(d => d.id === id) ?? TRACKS.find(d => d.id === id);
-const genreOf = (id: string) => say(songDef(id)!.genre);
-const stepName = (s: Step): string => (s.kind === "lesson" ? say(LESSONS.find(l => l.id === s.lesson)!.title) : s.kind === "review" ? "Review" : s.kind === "repeat" ? L("Wiederholung", "Repetition") : s.real ? L("Und jetzt am ganzen Song", "And now on a full song") : said(game(s.game), game(s.game).name));
+const genreOf = (id: string) => say(SONGS.find(d => d.id === id)!.genre);
+/** Läuft dieser Schritt mit einem Song? Wer übers Mikrofon klatscht, bekommt gemischt eher Beats: Musik aus Lautsprechern stört die Erkennung. */
+const withSong = (s: GameStep): boolean => !!s.track && !s.live && (S.music === "songs" || (S.music === "mix" && !!s.songs && (!!s.real || !clapsIn(game(s.game)))));
+const MUSIC = (): [Music, string][] => [["mix", L("Gemischt", "Mixed")], ["beat", L("Standard-Beat", "Standard beat")], ["songs", "Songs"]];
+const stepName = (s: Step): string => (s.kind === "lesson" ? say(LESSONS.find(l => l.id === s.lesson)!.title) : s.kind === "review" ? "Review" : s.kind === "repeat" ? L("Wiederholung", "Repetition") : s.real && withSong(s) ? L("Und jetzt am ganzen Song", "And now on a full song") : said(game(s.game), game(s.game).name));
 /** Was an diesem Schritt besonders ist. Beim BPM-Jäger wäre das Tempo die Lösung. */
 const stepSub = (s: Step): string => (s.kind === "lesson" ? L("Lektion", "Lesson") : s.kind === "review" ? L("Was hast du behalten?", "What do you remember?") : s.kind === "repeat" ? L("Deine schwächsten Übungen", "Your weakest exercises") : s.live ? "live"
-  : [s.real && said(game(s.game), game(s.game).name), s.song && genreOf(s.song), s.bpm && `${s.bpm} BPM`, !s.bpm && `Level ${s.level}`].filter(Boolean).join(" · "));
+  : withSong(s) ? [s.real && said(game(s.game), game(s.game).name), `♪ ${TRACKS.find(t => t.id === s.track)!.title}`].filter(Boolean).join(" · ") : beatSub(s));
+const beatSub = (s: GameStep): string => [s.song && genreOf(s.song), s.bpm && `${s.bpm} BPM`, !s.bpm && `Level ${s.level}`].filter(Boolean).join(" · ");
 const placeOf = (id: string): { stage: 1 | 2 | 3; unit: Unit } => { for (const [i, st] of course.stages.entries()) for (const u of st.units) if (u.steps.some(x => x.id === id)) return { stage: (i + 1) as 1 | 2 | 3, unit: u }; throw new Error(id); };
 
 /** Nächster offener Schritt: erst die Stufe, in der man gerade lernt, dann die schwereren, zuletzt übersprungene leichtere. */
@@ -109,7 +114,7 @@ const nextIn = (): { stage: 1 | 2 | 3; unit: Unit; step: Step } | null => {
   for (const n of ([1, 2, 3] as (1 | 2 | 3)[]).sort((a, b) => Number(a < S.stage) - Number(b < S.stage) || a - b)) { const step = nextStep(course.stages[n - 1]!.units, P.done); if (step) return { stage: n, unit: placeOf(step.id).unit, step }; }
   return null;
 };
-const setup = (then: () => void, at?: SetupStep, only?: boolean) => openSetup({ s: S, save, eng, mic, midi, overlay, isOpen: c => closeOver === c, test: () => void testSound(), tick: f => { tickers.clear(); tickers.add(f); }, navPause, micErr: MIC_ERR, manual: calibrate,
+const setup = (then: () => void, at?: SetupStep, only?: boolean) => openSetup({ s: S, save, eng, mic, midi, overlay, isOpen: c => closeOver === c, test: () => void testSound(), tick: f => { tickers.clear(); tickers.add(f); }, navPause, micErr: MIC_ERR, manual: calibrate, byHand: () => openSettings("delay"),
   midiPanel: el => { refreshers = []; midiPanel(el); refresh = () => refreshers.forEach(f => f()); } }, then, at, only);
 /** Vor der ersten Lektion oder dem ersten Spiel einmal einrichten. */
 const ready = (run: () => void) => { if (S.setupDone || demo) run(); else setup(run); };
@@ -127,6 +132,11 @@ function viewPath(root: HTMLElement): void {
   const chips = course.stages.map((st, i) => h("button", { type: "button", "data-stage": i + 1, on: { click: () => heads[i]!.scrollIntoView({ block: "start" }) } }, h("b", null, say(st.title)), bar(share(stepsOf(st.units)).pct)));
   const top = h("div", { class: "pathbar" }, h("div", { class: "stages", role: "group", "aria-label": L("Zur Stufe springen", "Jump to stage") }, ...chips),
     next && h("div", { class: "row" }, btn(P.done.length ? L("Weiterlernen", "Continue") : L("Loslegen", "Start"), "primary big", () => startStep(next.step), { "data-nav": 8 }), h("span", { class: "muted" }, `${say(next.unit.title)}: ${stepName(next.step)}`)));
+  // Umschalten ändert nur die Beschriftung der Schritte, die Stelle im Weg bleibt.
+  const labs: (() => void)[] = [], music = h("div", { class: "seg", "data-music": "", role: "group", "aria-label": L("Musik im Lernweg", "Music in the learning path") }, ...MUSIC().map(([k, t]) => h("button", { type: "button", "data-v": k, on: { click: () => { S.music = k; save(); paintMusic(); labs.forEach(f => f()); } } }, t)));
+  const paintMusic = () => [...music.children].forEach(b => { const on = (b as HTMLElement).dataset.v === S.music; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+  paintMusic();
+  if (TRACKS.length) { const r = h("div", { class: "row music-row" }, icon("music"), h("span", null, L("Musik", "Music")), music); (top.querySelector(":scope>.row") ?? top).append(r); }
   if (S.setupDone && !S.calibrated) box.append(h("div", { class: "note row" }, h("span", { class: "grow" }, L("Die Verzögerung ist für deine Geräte noch nicht gemessen. Ohne Messung wirken Treffer oft zu spät.", "The delay of your devices has not been measured yet. Without it, hits often seem late.")), btn(L("Jetzt messen", "Measure now"), "", () => setup(render, "delay", true))));
   let k = 0;
   for (const [si, st] of course.stages.entries()) {
@@ -137,10 +147,11 @@ function viewPath(root: HTMLElement): void {
       const got = share(u.steps);
       box.append(h("section", { class: `unit${open.has(u.steps[0]!.id) ? "" : " locked"}`, "data-unit": u.id }, h("div", { class: "unit-head", vars: { "--c": `var(${u.color})` } }, h("div", null, h("b", null, u.cdj ? say(u.title) : `${ui + 1}. ${say(u.title)}`), h("small", null, say(u.sub))), h("span", { class: "pill" }, got.n === got.all ? icon("check") : `${got.n}/${got.all}`)),
         h("div", { class: "steps" }, ...u.steps.map(s => {
-          const done = P.done.includes(s.id), ok = open.has(s.id), end = s.kind === "review" || s.kind === "repeat", x = end ? 0 : Math.round(Math.sin(k++ * 0.9) * 90);
+          const done = P.done.includes(s.id), ok = open.has(s.id), end = s.kind === "review" || s.kind === "repeat", x = end ? 0 : Math.round(Math.sin(k++ * 0.9) * 90), lab = h("span", { class: "lab" });
+          const name = () => lab.replaceChildren(stepName(s), h("small", null, stepSub(s))); name(); if (s.kind === "game" && s.track) labs.push(name);
           return h("button", { type: "button", class: `step${done ? " done" : ""}${end ? " end" : ""}${s.kind === "game" && s.real ? " real" : ""}`, disabled: !ok, "data-step": s.id, vars: { "--x": `${x}px` }, on: { click: () => startStep(s) } },
             s.id === next?.step.id && h("span", { class: "go" }, L("LOS", "START")),
-            h("span", { class: "bub", vars: { "--c": `var(${u.color})` } }, icon(!ok ? "lock" : s.kind === "game" ? s.game : s.kind)), h("span", { class: "lab" }, stepName(s), h("small", null, stepSub(s))), done && s.kind === "game" && stars(starsFor(P.best[s.id] ?? 0)));
+            h("span", { class: "bub", vars: { "--c": `var(${u.color})` } }, icon(!ok ? "lock" : s.kind === "game" ? s.game : s.kind)), lab, done && s.kind === "game" && stars(starsFor(P.best[s.id] ?? 0)));
         }))));
     }
   }
@@ -172,7 +183,7 @@ function viewMusic(root: HTMLElement): void {
     scanBtn.disabled = false;
     if (!r) { info.textContent = L("Einlesen ist fehlgeschlagen.", "Scanning failed."); return; }
     rows = r.rows;
-    if (!rows.some(x => x.id === ownId)) { ownId = null; if (source === "own" && !rows.length) source = "demo"; }
+    if (!rows.some(x => x.id === ownId)) { ownId = null; if (source === "own" && !rows.length) source = null; }
     scanned = rows.length ? L(`${rows.length} Songs bereit (${r.found.rekordbox} aus rekordbox, ${r.found.sticks} von USB-Sticks). Zu ${r.found.noFile} Analysen fehlt die Datei im Musikordner.`, `${rows.length} songs ready (${r.found.rekordbox} from rekordbox, ${r.found.sticks} from USB sticks). ${r.found.noFile} analyses have no matching file in the music folder.`)
       : L("Keine Songs gefunden. Wähle den Ordner, in dem deine Musikdateien liegen, oder steck einen rekordbox-Stick ein.", "No songs found. Choose the folder that holds your music files, or plug in a rekordbox stick.");
     info.textContent = scanned; paint();
@@ -271,7 +282,7 @@ let refreshers: (() => void)[] = [];
 /** Einstellungen als Fenster mit Bereichen links, wie in den anderen Programmen der Suite. */
 function openSettings(sec: Sec = "audio"): void {
   setLang(S.lang); // gerade umgestellt: Die Bereichsnamen entstehen vor dem nächsten render()
-  const names: [Sec, string][] = [["audio", L("Ton und Mikrofon", "Sound and microphone")], ["midi", "MIDI"], ["learn", L("Üben", "Practice")], ["ui", L("Oberfläche", "Interface")], ["about", L("Über", "About")]];
+  const names: [Sec, string][] = [["audio", L("Ton und Mikrofon", "Sound and microphone")], ["delay", L("Verzögerung", "Delay")], ["midi", "MIDI"], ["learn", L("Üben", "Practice")], ["ui", L("Oberfläche", "Interface")], ["about", L("Über", "About")]];
   const o = overlay(L("Einstellungen", "Settings"), (body, x) => h("div", { class: "modal-back" }, h("div", { class: "set-box" },
     h("nav", { class: "set-nav" }, h("b", null, L("Einstellungen", "Settings")), ...names.map(([k, t]) => h("button", { type: "button", class: k === sec ? "on" : "", "aria-current": k === sec ? "page" : null, "data-sec": k, on: { click: () => openSettings(k) } }, t))),
     h("div", { class: "set-main" }, h("div", { class: "set-head" }, h("h2", null, names.find(n => n[0] === sec)![1]), x), body))));
@@ -300,7 +311,7 @@ function openSettings(sec: Sec = "audio"): void {
         row(L("Empfindlichkeit", "Sensitivity"), L("Höher erkennt auch leises Klatschen, reagiert aber eher auf andere Geräusche.", "Higher also catches soft claps but reacts more to other sounds."), sense),
         h("div", { class: "setrow" }, h("div", { class: "grow" }, L("Klatsch zum Testen", "Clap to test"), h("div", { class: "prog level" }, lv), heard)),
       ] : []),
-      row(L("Verzögerung", "Delay"), S.calibrated ? delays() : L("Für diese Geräte noch nicht gemessen", "Not measured for these devices yet"), btn(L("Messen", "Measure"), "", () => setup(back, "delay", true))));
+      row(L("Verzögerung", "Delay"), S.calibrated ? delays() : L("Für diese Geräte noch nicht gemessen", "Not measured for these devices yet"), h("div", { class: "row" }, btn(L("Messen", "Measure"), "", () => setup(back, "delay", true)), btn(L("Von Hand", "By hand"), "", () => openSettings("delay")))));
     if (micErr) audio.append(h("div", { class: "note err", role: "alert" }, micErr));
     tickers.clear(); tickers.add(() => { lv.style.width = `${clamp(Math.sqrt(mic.level) * 180, 0, 100)}%`; });
   };
@@ -318,10 +329,15 @@ function openSettings(sec: Sec = "audio"): void {
     navigator.mediaDevices.addEventListener("devicechange", dev);
     o.body.append(audio);
     if (S.mic) void micOn(true); else void paintAudio();
+  } else if (sec === "delay") {
+    const p = delayPanel({ s: S, save, eng, mic, midi, tick: f => { tickers.clear(); tickers.add(f); }, measure: () => setup(back, "delay", true), micErr: MIC_ERR });
+    o.onClose(p.off); o.body.append(p.el);
   } else if (sec === "midi") {
-    o.body.append(h("p", { class: "muted" }, L("Akai LPD8 und ähnliche Pads gehen in allen Spielen als Eingabe. In Menüs heißt Pad 8 immer „weiter“.", "Akai LPD8 and similar pads work as input in every game. In menus, pad 8 always means “continue”.")), mid);
+    o.body.append(h("p", { class: "muted" }, L("Akai LPD8 und ähnliche Pads gehen in allen Spielen als Eingabe. In Menüs heißt Pad 8 immer „weiter“.", "Akai LPD8 and similar pads work as input in every game. In menus, pad 8 always means “continue”.")), mid,
+      row(L("Verzögerung der Pads", "Delay of the pads"), L("Messen oder von Hand einstellen", "Measure or set by hand"), btn(L("Einstellen", "Adjust"), "", () => openSettings("delay"))));
     midiPanel(mid);
   } else if (sec === "learn") o.body.append(
+    TRACKS.length ? row(L("Musik", "Music"), L("Gemischt: Beats und Songs im Wechsel. Songs: überall, wo es geht. In jedem Level kannst du es umstellen.", "Mixed: beats and songs take turns. Songs: wherever possible. You can switch in every level."), seg(S.music, MUSIC(), v => { S.music = v; })) : "",
     row(L("Tagesziel", "Daily goal"), L("Punkte pro Tag", "Points per day"), seg(String(S.goal), [["20", "20"], ["30", "30"], ["50", "50"], ["100", "100"]], v => { S.goal = Number(v); })),
     row(L("Alle Schritte freischalten", "Unlock all steps"), L("Für alle, die schon Vorwissen haben", "For those with prior knowledge"), sw(P.unlockAll, v => { P.unlockAll = v; })));
   else if (sec === "ui") o.body.append(
@@ -444,10 +460,9 @@ function fitBox(ms: number, kind: InputKind): HTMLElement {
   const n = Math.abs(ms), box = h("div", { class: "tipbox fit" }), what = { key: L("Tastatur und Bildschirm", "keyboard and screen"), pad: "Pads", clap: L("Klatschen", "clapping") }[kind];
   box.append(h("p", null, ms < 0 ? L(`Du warst gleichmäßig ${n} ms zu früh. Fühlst du dich im Takt? Dann liegt es am Gerät, und Link-Suite Academy stellt sich auf dich ein.`, `You were steadily ${n} ms early. Does it feel on the beat to you? Then it is the device, and Link-Suite Academy adjusts to you.`)
     : L(`Du warst gleichmäßig ${n} ms zu spät. Fühlst du dich im Takt? Dann liegt es am Gerät, und Link-Suite Academy stellt sich auf dich ein.`, `You were steadily ${n} ms late. Does it feel on the beat to you? Then it is the device, and Link-Suite Academy adjusts to you.`)),
-  btn(L("Auf mein Timing einstellen", "Adjust to my timing"), "", () => { setDelay(S, kind, delayOf(kind) + ms); save(); box.replaceChildren(h("p", { role: "status" }, L(`Eingestellt für ${what}. Gilt ab dem nächsten Spiel.`, `Adjusted for ${what}. Applies from the next game.`))); }, { "data-nav": 4 }));
+  btn(L("Auf mein Timing einstellen", "Adjust to my timing"), "", () => { setDelay(S, kind, delayOf(S, kind) + ms); save(); box.replaceChildren(h("p", { role: "status" }, L(`Eingestellt für ${what}. Gilt ab dem nächsten Spiel.`, `Adjusted for ${what}. Applies from the next game.`))); }, { "data-nav": 4 }));
   return box;
 }
-const delayOf = (k: InputKind): number => (k === "pad" ? S.padOffsetMs : k === "clap" ? S.micOffsetMs : S.offsetMs);
 const delays = (): string => [`${S.offsetMs} ms ${L("Tasten", "keys")}`, `${S.padOffsetMs} ms Pads`, ...(S.micCalibrated ? [`${S.micOffsetMs} ms ${L("Klatschen", "clapping")}`] : [])].join(", ");
 
 /** `then`: womit „Weiter“ weitergeht; ohne Angabe mit dem nächsten Schritt im Lernweg, null = kein Weiter. */
@@ -477,6 +492,12 @@ function deckB(a: Song, tune: boolean): string {
   const d = SONGS.filter(x => x.id !== base).sort((x, y) => near(x) - near(y) || Number(x.id === BASIC) - Number(y.id === BASIC) || Math.abs(x.bpm - bpm) - Math.abs(y.bpm - bpm))[0]!;
   return `${d.id}@${(bpm * (tune ? 1 + (Math.random() < 0.5 ? -1 : 1) * (0.015 + Math.random() * 0.025) : 1)).toFixed(2)}`;
 }
+/** Deck B zu einem Übungssong: ein anderer Song in ähnlichem Tempo, wenn es einen gibt, sonst ein Beat. */
+async function partner(e: Engine, a: Song, tune: boolean, rec: boolean): Promise<Song> {
+  const all = rec ? mixable(a.info.id, a.info.bpm, TRACKS) : [], t = all[Math.floor(Math.random() * all.length)], b = t && await e.load(t.id);
+  if (!b) return await e.load(deckB(a, tune)) ?? a;
+  return tune ? e.retune(b, a.info.bpm * (1 + (Math.random() < 0.5 ? -1 : 1) * (0.015 + Math.random() * 0.025))) : b;
+}
 const pulseBpm = new Map<string, number>();                    // gemerktes Tempo je Spiel und Level
 
 /** `seq`: Teil einer Wiederholung; `then` bekommt die Punkte, sobald die Übung geschafft ist. */
@@ -484,7 +505,11 @@ function openGame(g: GameDef, level: Level, step: GameStep | null, seq?: { label
   const goalOf = () => (lv === 3 && g.goal3) || g.goal;
   const title = () => `${seq ? `${seq.label}: ` : step ? `${say(placeOf(step.id).unit.title)}: ` : ""}${said(g, g.name)}`;
   const o = overlay(title()), song0 = !g.pulse && !g.self;
-  let lv = level, src: Source = step?.live ? "live" : source, stopGame = () => {};
+  let lv = level, stopGame = () => {};
+  /** Vorschlag: im Lernweg wie dort gezeigt, beim freien Üben mit Song, außer beim Klatschen übers Mikrofon. */
+  const preset = (): Source => ((step ? withSong(step) : S.music === "songs" || (S.music === "mix" && !clapsIn(g))) ? "songs" : "demo");
+  let want: Source | null = step?.live ? "live" : source === "own" || source === "live" || !step ? source : null, src: Source = "demo", track = step?.track ?? songId, heard = "";
+  const songs = () => tracksFor(g.id, lv, TRACKS);
   o.onClose(() => stopGame());
   const tempo = (label: string, lo: number, hi: number, val: number, set: (v: number) => void) => {
     const out = h("b", { class: "mono" }, `${Math.round(val)} BPM`), sl = h("input", { type: "range", class: "tempo", min: String(lo), max: String(hi), value: String(Math.round(val)), "aria-label": label, on: { input: () => { out.textContent = `${sl.value} BPM`; set(Number(sl.value)); } } });
@@ -493,15 +518,20 @@ function openGame(g: GameDef, level: Level, step: GameStep | null, seq?: { label
   const intro = (err = "") => {
     stopGame(); stopGame = () => {}; o.rename(title()); o.playing();
     const byMic = clapsIn(g);
-    if (!step?.live && ((src === "own" && !g.own) || (src === "live" && (g.live === "no" || !S.cdjDrive)))) src = "demo";
-    const pool = rows.filter(r => !g.phrases || r.phrases), cur = pool.find(r => r.id === ownId) ?? null, list = [...SONGS, ...(g.tracks ? TRACKS : [])], def = list.find(d => d.id === (step?.song ?? demoId)) ?? SONGS[0]!, fixed = !("range" in def);
+    src = want ?? preset();
+    if (!step?.live && ((src === "own" && !g.own) || (src === "live" && (g.live === "no" || !S.cdjDrive)) || (!song0 && (src === "own" || src === "live")))) src = preset();
+    const list = songs(); if (src === "songs" && !list.length) src = "demo";
+    const pool = rows.filter(r => !g.phrases || r.phrases), cur = pool.find(r => r.id === ownId) ?? null, def = SONGS.find(d => d.id === demoId) ?? SONGS[0]!;
     const why = song0 && src === "own" && !pool.length ? L("Lies zuerst deine Musik unter „Musik“ ein.", "Scan your music under “Music” first.") : "", gone = song0 && src === "live" ? canLive(g) : "";
     const go = btn(L("Los geht’s", "Let’s go"), "primary big", () => void begin(), { disabled: !!why, "data-nav": 8 });
-    const seg = (k: Source, t: string, on: boolean) => on && h("button", { type: "button", class: k === src ? "on" : "", on: { click: () => { src = k; if (!step?.live) source = k; intro(); } } }, t);
-    const pick = src === "demo" && step?.song ? [h("div", { class: "row" }, icon("music"), h("b", null, stepSub(step)))]
-      : src === "demo" ? [h("label", { class: "row" }, h("span", null, "Genre"), h("select", { on: { change: (e: Event) => { demoId = (e.target as HTMLSelectElement).value; demoBpm = null; intro(); } } }, ...list.map(d => h("option", { value: d.id, selected: d === def }, d.id === BASIC ? say(d.genre) : `${say(d.genre)} – ${d.title}`)))),
+    const seg = (k: Source, t: string, on: boolean) => on && h("button", { type: "button", class: k === src ? "on" : "", "aria-pressed": String(k === src), "data-src": k, on: { click: () => { want = k; if (k === "own" || k === "live") source = k; else if (step) source = null; else source = k; intro(); } } }, t);
+    const chosen = list.find(t => t.id === track);
+    const pick = src === "songs" ? [h("label", { class: "row" }, h("span", null, "Song"), h("select", { "data-song": "", on: { change: (e: Event) => { track = (e.target as HTMLSelectElement).value || null; if (!step) songId = track; intro(); } } }, h("option", { value: "", selected: !chosen }, L("Zufällig", "Random")), ...list.map(t => h("option", { value: t.id, selected: t === chosen }, `${t.title} – ${say(t.genre)}`)))),
         // Beim BPM-Jäger wäre die Tempo-Anzeige die Lösung.
-        g.id === "bpm" ? null : !("range" in def) ? h("small", { class: "muted" }, L(`Übungssong mit festem Tempo: ${def.bpm} BPM`, `Practice song with a fixed tempo: ${def.bpm} BPM`)) : tempo("Tempo", def.range[0], def.range[1], demoBpm ?? def.bpm, v => { demoBpm = v; })]
+        chosen && g.id !== "bpm" ? h("small", { class: "muted" }, L(`Festes Tempo: ${chosen.bpm} BPM`, `Fixed tempo: ${chosen.bpm} BPM`)) : null]
+      : src === "demo" && step ? [h("div", { class: "row" }, icon("music"), h("b", null, beatSub(step)))]
+      : src === "demo" && song0 ? [h("label", { class: "row" }, h("span", null, "Genre"), h("select", { on: { change: (e: Event) => { demoId = (e.target as HTMLSelectElement).value; demoBpm = null; intro(); } } }, ...SONGS.map(d => h("option", { value: d.id, selected: d === def }, d.id === BASIC ? say(d.genre) : `${say(d.genre)} – ${d.title}`)))),
+        g.id === "bpm" ? null : tempo("Tempo", def.range[0], def.range[1], demoBpm ?? def.bpm, v => { demoBpm = v; })]
       : src === "own" && pool.length ? [h("div", { class: "row" }, h("span", { class: "grow" }, cur ? `${cur.artist ? cur.artist + " – " : ""}${cur.title}` : L("Zufälliger Song", "Random song")), btn(L("Anderer Song", "Another song"), "", () => { ownId = pool[Math.floor(Math.random() * pool.length)]!.id; intro(); }))]
       : src === "live" ? [h("div", { class: `note${gone ? " warn" : ""}` }, gone ? `${gone} ${L("Du übst solange mit dem einfachen Beat.", "You will practise with the basic beat for now.")}` : L("Der Ton kommt aus deiner Anlage.", "The sound comes from your speakers."))] : [];
     const pt = g.pulse?.[lv - 1], pk = `${g.id}:${lv}`;
@@ -509,13 +539,14 @@ function openGame(g: GameDef, level: Level, step: GameStep | null, seq?: { label
     const by = async (v: "mic" | "tap") => { S.clapBy = v; let ok = true; if (v === "mic") { ok = await mic.start(); mic.stop(); if (!ok) S.clapBy = "tap"; } save(); if (closeOver === o.close) intro(ok ? "" : MIC_ERR()); };
     const micRow = g.mic && h("div", { class: "stack micbox" }, micSw ? h("label", { class: "row" }, micSw, icon("mic"), h("span", null, L("Klatschen übers Mikrofon", "Clap via microphone")))
       : h("div", { class: "row" }, h("span", null, L("Eingabe", "Input")), h("div", { class: "seg", "data-by": byMic ? "mic" : "tap" }, h("button", { type: "button", class: byMic ? "on" : "", "aria-pressed": String(byMic), on: { click: () => void by("mic") } }, L("Klatschen (Mikrofon)", "Clap (microphone)")), h("button", { type: "button", class: byMic ? "" : "on", "aria-pressed": String(!byMic), on: { click: () => void by("tap") } }, L("Drücken (Taste, Pad, Bildschirm)", "Press (key, pad, screen)")))),
-      byMic && h("small", { class: "muted" }, song0 && (src !== "demo" || fixed) ? L("Nimm Kopfhörer, sonst hört das Mikrofon auch die Musik.", "Use headphones, otherwise the microphone hears the music too.") : L("Der Beat spielt jetzt ohne Snare und Hi-Hats, damit nur dein Klatschen zählt. Mit Kopfhörern geht es am besten.", "The beat now plays without snare and hi-hats so only your claps count. Headphones work best.")),
+      byMic && h("small", { class: "muted" }, src !== "demo" ? L("Nimm Kopfhörer, sonst hört das Mikrofon auch die Musik.", "Use headphones, otherwise the microphone hears the music too.") : L("Der Beat spielt jetzt ohne Snare und Hi-Hats, damit nur dein Klatschen zählt. Mit Kopfhörern geht es am besten.", "The beat now plays without snare and hi-hats so only your claps count. Headphones work best.")),
       byMic && !S.micCalibrated && h("div", { class: "row" }, h("small", { class: "grow" }, L("Die Verzögerung deines Mikrofons ist noch nicht gemessen.", "The delay of your microphone has not been measured yet.")), btn(L("Verzögerung messen", "Measure the delay"), "", () => setup(() => openGame(g, lv, step, seq), "delay", true))));
-    o.body.replaceChildren(h("div", { class: "sheet" }, h("div", { class: "row" }, h("div", { class: "bigicon", vars: { "--c": `var(${g.color})` } }, icon(g.id)), h("div", { class: "grow" }, step?.real && h("span", { class: "pill strong realtag" }, icon("music"), stepName(step)), h("h1", null, said(g, g.name), step && h("span", { class: "pill strong lvl" }, `Level ${lv}`)), h("p", { class: "lead" }, said(g, goalOf())))),
+    o.body.replaceChildren(h("div", { class: "sheet" }, h("div", { class: "row" }, h("div", { class: "bigicon", vars: { "--c": `var(${g.color})` } }, icon(g.id)), h("div", { class: "grow" }, step?.real && src === "songs" && h("span", { class: "pill strong realtag" }, icon("music"), L("Und jetzt am ganzen Song", "And now on a full song")), h("h1", null, said(g, g.name), step && h("span", { class: "pill strong lvl" }, `Level ${lv}`)), h("p", { class: "lead" }, said(g, goalOf())))),
       h("ol", null, ...g.how.filter(x => !x.at || x.at.includes(lv)).map(x => h("li", null, said(g, x)))), h("div", { class: "ways", role: "group", "aria-label": L("Bedienung", "Controls") }, ...(g.claps && byMic ? [h("div", null, icon("mic"), h("b", null, L("Klatschen", "Clapping")), h("span", null, L("Klatsch in die Hände, das Mikrofon hört mit", "Clap your hands, the microphone listens")))] : ([["keyboard", L("Tastatur", "Keyboard"), g.keys.key], ["touch", L("Bildschirm", "Screen"), g.keys.screen], ["pads", "MIDI", g.keys.midi]] as const).map(([ic, t, x]) => h("div", null, icon(ic), h("b", null, t), h("span", null, say(x)))))),
       h("div", { class: "srcbox" }, step ? null : h("div", { class: "row" }, h("span", null, "Level"), h("div", { class: "seg" }, ...([1, 2, 3] as Level[]).map(n => h("button", { type: "button", class: n === lv ? "on" : "", on: { click: () => { lv = n; intro(); } } }, n)))),
-        song0 && !step?.live && (g.own || (S.cdjDrive && g.live !== "no")) ? h("div", { class: "seg" }, seg("demo", L("Eingebaute Beats", "Built-in beats"), true), seg("own", L("Eigene Musik", "Your music"), g.own), seg("live", "CDJ-Drive", S.cdjDrive && g.live !== "no")) : null,
-        ...(song0 ? pick : []), pt && step ? h("div", { class: "row" }, icon("music"), h("b", null, stepSub(step))) : pt ? tempo("Tempo", pt[0], pt[2], pulseBpm.get(pk) ?? pt[1], v => { pulseBpm.set(pk, v); }) : null, micRow,
+        !step?.live && (list.length || (song0 && (g.own || (S.cdjDrive && g.live !== "no")))) ? h("div", { class: "row" }, h("span", null, L("Musik", "Music")), h("div", { class: "seg" }, seg("demo", song0 ? L("Standard-Beat", "Standard beat") : L("Nur Klick", "Click only"), true), seg("songs", "Songs", !!list.length), seg("own", L("Eigene Musik", "Your music"), song0 && g.own), seg("live", "CDJ-Drive", song0 && S.cdjDrive && g.live !== "no"))) : null,
+        ...(song0 || src === "songs" || (pt && step) ? pick : []), pt && !step && src === "demo" ? tempo("Tempo", pt[0], pt[2], pulseBpm.get(pk) ?? pt[1], v => { pulseBpm.set(pk, v); }) : null, micRow,
+        !list.length && !g.self && TRACKS.length && step && S.music === "songs" ? h("small", { class: "muted" }, L("Hier zählt nur der Klick, deshalb läuft kein Song.", "Only the click matters here, so no song is playing.")) : null,
         g.self ? h("span", { class: "muted" }, L("Die Beats erzeugt Link-Suite Academy selbst.", "Link-Suite Academy generates the beats itself.")) : null, why && h("div", { class: "note warn" }, why), err && h("div", { class: "note err", role: "alert" }, err)),
       (g.id === "light" || g.id === "mix") && !calm() && h("div", { class: "note warn" }, L("Dieses Spiel zeigt Blitze und schnelle Lichtwechsel. Sie können bei lichtempfindlichen Menschen Anfälle auslösen. „Ruhiges Licht“ in den Einstellungen schaltet die Blitze ab.", "This game shows flashes and fast light changes. They can trigger seizures in photosensitive people. “Calm light” in the settings turns the flashes off.")), go));
     if (song0 && src === "live") { const t = setInterval(() => { if (canLive(g) !== gone) intro(); }, 1000); stopGame = () => clearInterval(t); }
@@ -528,24 +559,27 @@ function openGame(g: GameDef, level: Level, step: GameStep | null, seq?: { label
     await e.ready();
     if (useMic && !await mic.start()) { if (g.claps) S.clapBy = "tap"; else S.mic = false; save(); if (closeOver === o.close) intro(MIC_ERR()); return; }
     const pool = rows.filter(r => !g.phrases || r.phrases), soft = useMic ? ":soft" : "";
-    const rec = !!g.tracks && TRACKS.some(t => t.id === (step?.song ?? demoId)), pickId = step?.song ?? (rec || SONGS.some(d => d.id === demoId) ? demoId : BASIC);
-    let id = src === "live" ? BASIC + soft : rec ? pickId : step?.song ? `${step.song}${step.bpm ? `@${step.bpm}` : ""}${soft}` : `${pickId}${demoBpm && g.id !== "bpm" ? `@${demoBpm}` : ""}${soft}`;
+    // „Zufällig“ nimmt nie zweimal hintereinander denselben Song.
+    const list = songs(), rest = list.filter(t => t.id !== heard), rec = src === "songs" ? list.find(t => t.id === track) ?? rest[Math.floor(Math.random() * rest.length)] ?? list[0] : undefined;
+    if (rec) heard = rec.id;
+    const beat = step ? `${step.song ?? BASIC}${step.bpm && step.song ? `@${step.bpm}` : ""}` : `${SONGS.some(d => d.id === demoId) ? demoId : BASIC}${demoBpm && g.id !== "bpm" ? `@${demoBpm}` : ""}`;
+    let id = src === "live" ? BASIC + soft : rec ? rec.id : beat + soft;
     if (song0 && src === "own") { ownId = pool.some(r => r.id === ownId) ? ownId : pool[Math.floor(Math.random() * pool.length)]?.id ?? null; id = ownId ?? id; }
-    const song = await e.load(song0 ? id : BASIC);
+    const song = await e.load(song0 || rec ? id : BASIC);
     if (!song || song.info.grid.length < 64) { mic.stop(); if (closeOver === o.close) intro(L("Dieser Song lässt sich nicht abspielen (z. B. ALAC oder beschädigt). Nimm einen anderen.", "This song cannot be played (e.g. ALAC or damaged). Pick another one.")); return; }
-    const songB = g.two && !viaCdj ? await e.load(deckB(song, g.two === "off")) ?? song : song;
+    const songB = g.two && !viaCdj ? await partner(e, song, g.two === "off", !!rec) : song;
     if (closeOver !== o.close) { mic.stop(); return; }          // inzwischen geschlossen
     if (viaCdj && canLive(g)) { mic.stop(); intro(); return; }
-    run(song, songB, viaCdj, useMic);
+    run(song, songB, viaCdj, useMic, !!rec);
   };
-  const run = (song: Song, songB: Song, viaCdj: boolean, useMic: boolean) => {
+  const run = (song: Song, songB: Song, viaCdj: boolean, useMic: boolean, music: boolean) => {
     const off: (() => void)[] = [], frames: ((t: number) => void)[] = [], timers = new Set<number>(), root = h("div", { class: "sheet-game" });
     let alive = true;
     const used = { pad: 0, clap: 0 };
     const stop = () => { if (!alive) return; alive = false; o.playing(); off.forEach(f => f()); timers.forEach(clearTimeout); eng().stopAll(); mic.stop(); };
     stopGame = stop;
     const env: Env = {
-      root: root as HTMLElement, level: lv, eng: eng(), midi, calm: calm(), song, songB, live: viaCdj ? live : null, offset: S.offsetMs, mic: useMic, bpm: step?.bpm ?? pulseBpm.get(`${g.id}:${lv}`) ?? g.pulse?.[lv - 1]?.[1] ?? 100,
+      root: root as HTMLElement, level: lv, eng: eng(), midi, calm: calm(), song, songB, music: music && !song0, live: viaCdj ? live : null, offset: S.offsetMs, mic: useMic, bpm: music && !song0 ? song.info.bpm : step?.bpm ?? pulseBpm.get(`${g.id}:${lv}`) ?? g.pulse?.[lv - 1]?.[1] ?? 100,
       frame: cb => { frames.push(cb); },
       press: cb => {
         const kd = (e: KeyboardEvent) => { if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || !alive) return; if (e.code === "Space" || e.code === "Enter") { if (e.target instanceof HTMLButtonElement && e.target.matches(".btn")) return; e.preventDefault(); } cb({ code: e.code, pad: 0, t: e.timeStamp }); };
