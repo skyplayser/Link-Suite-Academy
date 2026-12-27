@@ -44,7 +44,9 @@ export class Wave {
   /** Marken ohne Art sind gesuchte Stellen: heller Rahmen, der Rest des Songs tritt zurück. */
   marks(list: readonly Mark[]): void {
     this.lit = list.filter(m => !m.kind); this.draw();
-    this.layer.replaceChildren(...list.map(m => h(m.click ? "button" : "span", { ...(m.click ? { type: "button", tabindex: "-1", on: { click: m.click } } : {}), class: `wv-mark${m.kind ? ` k-${m.kind}` : " focus"}${m.maybe ? " maybe" : ""}`, "data-from": m.from, vars: { left: `${this.x(m.from)}%`, width: `${this.x(m.to) - this.x(m.from)}%` } }, m.label && h("b", null, m.label))));
+    this.layer.replaceChildren(...list.map(m => h(m.click ? "button" : "span", { ...(m.click ? { type: "button", tabindex: "-1", on: { click: m.click } } : {}), class: `wv-mark${m.kind ? ` k-${m.kind}` : " focus"}${m.maybe ? " maybe" : ""}`, "data-from": m.from, vars: { left: `${this.x(m.from)}%`, width: `${this.x(m.to) - this.x(m.from)}%` } }, m.label && h("b", { title: m.label }, m.label.replace(/ \(.*\)/, "")))));
+    // Passt ein Name nicht über seinen Teil, steht er hochkant statt abgeschnitten.
+    requestAnimationFrame(() => { for (const b of this.layer.querySelectorAll<HTMLElement>(".wv-mark:not(.focus)>b")) b.classList.toggle("tall", b.offsetWidth > b.parentElement!.clientWidth); });
   }
   head(beat: number | null): void { this.headEl.hidden = beat === null || beat < this.from || beat > this.to; if (beat !== null) this.headEl.style.left = `${this.x(beat)}%`; }
   private draw(): void {
