@@ -1,0 +1,72 @@
+/* Link-Academy – Design-Tokens der Suite. Kopie aus dB Link src/renderer/tokens.css ohne die Pegel-Stufen. EPL-2.0. */
+:root{
+  /* ---- Flächen (Suite) ---- */
+  --bg:#0C0E13; --panel:#151821; --raise:#1E222E; --line:#2A2F3D;
+  --text:#DCE1EA; --dim:#7E879A; --white:#F2F3F7;
+  --muted:#8A93A6;            /* Nebentext auf --raise (--dim hat dort nur 4,4:1) */
+  --rail:#272C39;             /* Fader-Schiene wie LJ-Link-Pultfader (Suite-README) */
+  --scrim:rgba(5,6,10,.66);
+  --shadow:0 24px 64px rgba(0,0,0,.55);
+  --tile-a:#1A1E2A; --tile-b:#0D1016;   /* Kachel-Verlauf der Suite */
+
+  /* ---- Akzent Pink = Bedienung, nie Zustand ----
+     Suite-Regel 15.11.2026: Auf Pink steht dunkle Schrift (#141821 auf #FF5C93 = 6,1:1; Weiß hätte nur 2,9:1).
+     Token-Namen gelten suite-weit: --accent, --accent-text, --on-accent. */
+  --accent:#FF5C93;           /* gefüllte Flächen (Hauptknopf, Zähler, Messkette A/B/C, Haken) – Tag und Nacht gleich */
+  --on-accent:#141821;        /* Schrift und Symbole auf --accent: 6,1:1 */
+  --accent-text:#FF5C93;      /* kleiner pinker Text, Links, Symbole: 6,1:1 auf --panel, 5,4:1 auf --raise */
+  --accent-line:var(--accent);/* Linien: aktiver Tab (Unterlinie), Auswahlrahmen, Schalter an */
+  --focus:var(--accent-line);
+  --sel-bg:#2E1B26;           /* ausgewählte Zeile (wie VD-Link .lib li.sel) */
+
+  /* ---- Suite-Farben (VJ/VD) ---- */
+  --sA:#FF3B3B; --sB:#FFB020; --sC:#3DDC84; --sD:#22C8F0; --sE:#B45CFF;
+  --emergency:#FFD60A;        /* nur EMERGENCY im Suite-Chat */
+
+  /* ---- Verbindungszustand (VJ-Namen) ---- */
+  --ok:#3DDC84; --warn:#FFB020; --live:#FF3B3B;
+
+
+
+  /* ---- Schrift ---- */
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --fs-cap:10px;   /* Überschrift Großbuchstaben (h2 wie VJ) */
+  --fs-xs:11px;    /* Pille, Tab, Tabellenkopf */
+  --fs-s:12px;
+  --fs-m:13px;     /* Grundschrift (VJ/VD body) */
+  --fs-l:15px;
+  --fs-xl:18px;
+
+  /* ---- Abstände und Radien ---- */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:40px;
+  --r-s:4px; --r-m:6px; --r-l:10px; --r-xl:16px;
+
+  /* ---- Bewegung ---- */
+  --t-fast:150ms; --t-stage:300ms;
+
+  color-scheme:dark;
+}
+
+/* ---------------------------------------------------------------- Tag */
+:root[data-theme="day"]{
+  --bg:#EEF1F5; --panel:#FFFFFF; --raise:#E3E7EE; --line:#CDD4DF;
+  --text:#141821; --dim:#556072; --white:#0C0E13; --muted:#4F5A6B;
+  --rail:#D5DAE3;
+  --scrim:rgba(20,24,33,.38);
+  --shadow:0 18px 48px rgba(20,24,33,.18);
+  --tile-a:#FFFFFF; --tile-b:#F3F5F8;
+
+  /* --accent (#FF5C93) und --on-accent (#141821) bleiben wie nachts. */
+  --accent-text:#CC0045;      /* Suite-Wert: 5,75:1 Weiß, 5,07:1 --bg, 4,63:1 --raise, 4,83:1 --sel-bg.
+                                 #FF5C93 als Schrift auf Weiß hätte nur 2,9:1 – nie verwenden. */
+  --accent-line:var(--accent-text); /* #FF5C93 hat auf --bg nur 2,6:1, für Linien/Fokus braucht es ≥ 3:1 */
+  --sel-bg:#FBE6EE;
+
+  --ok:#0C6E3C; --warn:#875500; --live:#B42318;
+
+
+  color-scheme:light;
+}
+
+

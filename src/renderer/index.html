@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Link-Academy</title>
+<script src="./theme.js"></script>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./app.css">
+<link rel="stylesheet" href="./intro/program-intro.css">
+<link rel="stylesheet" href="./suite/launcher-hint.css">
+</head>
+<body>
+<div id="app"></div>
+<div id="start" class="start" role="dialog" aria-label="Link-Academy Start" hidden></div>
+<!-- Startanimation der Suite: deckt ab dem ersten Bild ab, wird danach entfernt -->
+<div id="lsi" class="lsi-layer"><div class="lsi-bg"></div></div>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>

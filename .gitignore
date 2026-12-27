@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-electron/
+release/
+.DS_Store
+*.log
+public/clap-worklet.js
+# e2e- und Level-Läufe legen hier ihre Bilder ab; die Bilder fürs README liegen in docs/images/
+docs/screenshots/
+# nur lokal
+docs/intern/
+scripts/teile/
+.claude/
+# Übungssongs: nur in den Installern, nie im Quellcode (Bedingungen von ElevenLabs Music)
+public/songs/*.opus
